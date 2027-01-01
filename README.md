@@ -2,7 +2,7 @@
 
 Armory Tracker is a Windows 10/11 desktop app for tracking equipment, custody and maintenance across storage sites. It stores records in a local SQLite database. Phone and tablet users can scan a session QR code and work in their browser.
 
-**Source preview for evaluation with test data.** There is no signed download yet. Verified builds will appear in [GitHub Releases](https://github.com/GoDjMike/armory-tracker/releases).
+**Source preview for evaluation with test data.** Publicly trusted installers will appear in [GitHub Releases](https://github.com/GoDjMike/armory-tracker/releases). Self-signed builds from GitHub Actions are for testing only.
 
 [![Armory Tracker overview showing 84 assets across six sites, an overdue return, low stock and a temporary transfer](docs/screenshots/overview.png)](docs/screenshots/overview.png)
 
@@ -52,7 +52,9 @@ cargo test --manifest-path src-tauri/Cargo.toml --locked
 npm run build:windows
 ```
 
-The local unsigned installer is under `src-tauri/target/release/bundle/nsis/`. For browser checks, install Chrome or set `CHROME_PATH` to a Chromium executable and run these commands from the project root.
+The local unsigned installer is under `src-tauri/target/release/bundle/nsis/`. Maintainers can [run the Windows signing workflow](docs/RELEASING.md#self-signed-test-build) to verify a self-signed build without publishing a release.
+
+For browser checks, install Chrome or set `CHROME_PATH` to a Chromium executable and run these commands from the project root.
 
 ```powershell
 cargo test --manifest-path src-tauri/Cargo.toml --lib browser_reads_printed_labels -- --ignored
