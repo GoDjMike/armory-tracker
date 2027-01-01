@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { formatSteError } from "./ste";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import {
   isPermissionGranted,
@@ -86,25 +87,26 @@ export function isTauriEnv(): boolean {
 }
 
 /**
- * Extracts a human-readable plain-English error message from Tauri AppError payloads.
+ * Extracts a human-readable plain-English error message from Tauri AppError payloads,
+ * normalized to ASD-100 Simplified Technical English (Postel's Law).
  */
 export function extractErrorMessage(err: unknown): string {
-  if (!err) return "An unexpected error occurred.";
+  if (!err) return formatSteError("");
   if (typeof err === "string") {
     try {
       const parsed = JSON.parse(err);
-      if (parsed && typeof parsed.message === "string") return parsed.message;
+      if (parsed && typeof parsed.message === "string") return formatSteError(parsed.message);
     } catch {
-      return err;
+      return formatSteError(err);
     }
-    return err;
+    return formatSteError(err);
   }
   if (typeof err === "object") {
     const obj = err as Record<string, unknown>;
-    if (typeof obj.message === "string") return obj.message;
-    if (typeof obj.error === "string") return obj.error;
+    if (typeof obj.message === "string") return formatSteError(obj.message);
+    if (typeof obj.error === "string") return formatSteError(obj.error);
   }
-  return String(err);
+  return formatSteError(String(err));
 }
 
 /**

@@ -211,14 +211,14 @@ export const MobilePairingFlow: React.FC<MobilePairingFlowProps> = ({
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-mo-navy to-mo-navy-dark p-4 text-white">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-surface-sidebar p-4 text-ink-sidebar-active">
       <div className="w-full max-w-md space-y-5">
         {/* Official Emblem */}
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-mo-gold text-mo-navy-dark shadow-xl">
+          <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-fill text-accent-ink shadow-xl">
             <Shield className="h-9 w-9" />
           </div>
-          <div className="text-[11px] font-bold uppercase tracking-widest text-mo-gold-light">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-sidebar-muted">
             Armory Tracker
           </div>
           <h1 className="mt-1 text-xl font-extrabold">Pair this device</h1>
@@ -259,8 +259,8 @@ export const MobilePairingFlow: React.FC<MobilePairingFlowProps> = ({
           {/* Requesting Pairing */}
           {phase === "requesting" && (
             <div className="space-y-3 py-8 text-center">
-              <Loader2 className="mx-auto h-10 w-10 animate-spin text-mo-navy" />
-              <div className="text-base font-extrabold text-mo-navy">
+              <Loader2 className="mx-auto h-10 w-10 animate-spin text-accent-text" />
+              <div className="text-base font-extrabold text-accent-text">
                 Verifying One-Time Signed QR...
               </div>
               <p className="text-xs text-slate-500">
@@ -286,11 +286,11 @@ export const MobilePairingFlow: React.FC<MobilePairingFlowProps> = ({
                 </p>
               </div>
 
-              <div className="rounded-2xl border-2 border-mo-navy bg-mo-gold-pale py-6">
+              <div className="rounded-2xl border-2 border-accent-bar bg-accent-soft py-6">
                 <div className="text-[11px] font-bold uppercase tracking-widest text-slate-500">
                   6-Digit Verification Code
                 </div>
-                <div className="mt-1 font-mono text-5xl font-black tracking-[0.2em] text-mo-navy">
+                <div className="mt-1 font-mono text-5xl font-black tracking-[0.2em] text-accent-text">
                   {verificationCode}
                 </div>
               </div>
@@ -309,7 +309,7 @@ export const MobilePairingFlow: React.FC<MobilePairingFlowProps> = ({
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Device approved
                 </div>
-                <h2 className="text-lg font-extrabold text-mo-navy">
+                <h2 className="text-lg font-extrabold text-accent-text">
                   Enter Your Quick PIN
                 </h2>
                 {approvedAuth.host_user_name && (
@@ -398,7 +398,7 @@ export const MobilePairingFlow: React.FC<MobilePairingFlowProps> = ({
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                     <ShieldCheck className="h-8 w-8" />
                   </div>
-                  <h2 className="text-lg font-extrabold text-mo-navy">
+                  <h2 className="text-lg font-extrabold text-accent-text">
                     Session Ended — Device Cache Wiped
                   </h2>
                   <p className="text-xs text-slate-600">
@@ -410,7 +410,7 @@ export const MobilePairingFlow: React.FC<MobilePairingFlowProps> = ({
                   <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-700">
                     <ShieldOff className="h-8 w-8" />
                   </div>
-                  <h2 className="text-lg font-extrabold text-mo-navy">
+                  <h2 className="text-lg font-extrabold text-accent-text">
                     Ready to Re-Pair &amp; Upload
                   </h2>
                   <p className="text-xs text-slate-600">
@@ -420,10 +420,10 @@ export const MobilePairingFlow: React.FC<MobilePairingFlowProps> = ({
                 </>
               ) : (
                 <>
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mo-navy/10 text-mo-navy">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent-soft text-accent-text">
                     <QrCode className="h-8 w-8" />
                   </div>
-                  <h2 className="text-lg font-extrabold text-mo-navy">
+                  <h2 className="text-lg font-extrabold text-accent-text">
                     Scan One-Time QR on Desktop to Begin
                   </h2>
                   <p className="text-xs leading-relaxed text-slate-600">

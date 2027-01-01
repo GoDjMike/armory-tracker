@@ -9,11 +9,11 @@ import {
   Image as ImageIcon,
   Layers,
   Loader2,
+  Monitor,
   Printer,
   RotateCcw,
   ShieldCheck,
   Smartphone,
-  Monitor,
   Trash2,
   Upload,
   Wrench,
@@ -47,6 +47,8 @@ import { AssetBomPanel } from "../bom/AssetBomPanel";
 import { ConfirmModal } from "../common/ConfirmModal";
 import { Modal } from "../common/Modal";
 import { ConditionBadge, StatusBadge } from "../common/StatusBadge";
+import { DraggableDrawer } from "../ui/DraggableDrawer";
+import { PopoverMenu } from "../ui/PopoverMenu";
 import { AssetRegistrationModal } from "./AssetRegistrationModal";
 
 export const AssetDetailDrawer: React.FC = () => {
@@ -131,7 +133,6 @@ export const AssetDetailDrawer: React.FC = () => {
     }
   };
 
-  // Load tab-specific data lazily to keep memory footprint tiny
   useEffect(() => {
     if (!drawerAssetId) return;
     let active = true;
@@ -182,15 +183,16 @@ export const AssetDetailDrawer: React.FC = () => {
     };
   }, [drawerAssetId, tab]);
 
-  // Escape key closes drawer
   useEffect(() => {
     if (!drawerAssetId) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !editOpen && !retireOpen) closeAssetDrawer();
+      if (e.key === "Escape" && !editOpen && !retireOpen && !lightboxPhoto) {
+        closeAssetDrawer();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [drawerAssetId, editOpen, retireOpen, closeAssetDrawer]);
+  }, [drawerAssetId, editOpen, retireOpen, lightboxPhoto, closeAssetDrawer]);
 
   if (!drawerAssetId) return null;
 
@@ -200,9 +202,9 @@ export const AssetDetailDrawer: React.FC = () => {
       const path = await pickExportSavePath(`Custody-Receipt-${asset.asset_tag}`, "pdf");
       if (!path) return;
       await api.exportCustodyReceiptPdf(asset.id, path);
-      addToast("success", "Custody Receipt Saved", `PDF saved to ${path}`);
+      addToast("success", "Custody receipt saved", `PDF saved to ${path}.`);
     } catch (err) {
-      addToast("error", "PDF Export Failed", extractErrorMessage(err));
+      addToast("error", "PDF export failed", extractErrorMessage(err));
     }
   };
 
@@ -219,50 +221,51 @@ export const AssetDetailDrawer: React.FC = () => {
       setAsset(updated);
       setRetireOpen(false);
       bumpDataRevision();
-      addToast("success", "Asset Retired", `${asset.asset_tag} has been decommissioned.`);
+      addToast("success", "Asset retired", `${asset.asset_tag} has been decommissioned.`);
     } catch (err) {
-      addToast("error", "Retire Failed", extractErrorMessage(err));
+      addToast("error", "Retire failed", extractErrorMessage(err));
     } finally {
       setRetiring(false);
     }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-40 flex justify-end bg-slate-950/50 backdrop-blur-[1px]"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) closeAssetDrawer();
-      }}
-    >
-      <div className="flex h-full w-full max-w-4xl flex-col bg-white shadow-2xl dark:bg-slate-900">
+    <>
+      <DraggableDrawer
+        open={Boolean(drawerAssetId)}
+        onClose={closeAssetDrawer}
+        ariaLabel={asset ? `Asset details for ${asset.asset_tag}` : "Asset details"}
+        maxWidthClass="max-w-3xl"
+      >
         {/* Drawer Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 bg-mo-navy px-6 py-4 text-white dark:border-slate-800 dark:bg-slate-950">
+        <div className="flex items-start justify-between gap-4 border-b border-line-subtle bg-surface-elevated px-6 py-5">
           {loading || !asset ? (
-            <div className="flex items-center gap-2 py-2 text-sm">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Loading asset record...
+            <div className="flex items-center gap-2 py-2 text-sm text-ink-secondary">
+              <Loader2 className="h-4 w-4 animate-spin text-accent-text" />
+              Loading asset record…
             </div>
           ) : (
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded bg-mo-gold px-2 py-0.5 font-mono text-xs font-semibold text-slate-950">
+                <span className="squircle-inner border border-accent-soft-border bg-accent-soft px-2 py-0.5 font-mono text-xs font-bold text-accent-text">
                   {asset.asset_tag}
                 </span>
                 <StatusBadge status={asset.status} size="md" />
                 <ConditionBadge condition={asset.condition} />
                 {asset.nfa_regulated && (
-                  <span className="rounded bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">
-                    NFA Regulated
+                  <span className="rounded border border-signal-danger-border bg-signal-danger-bg px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-signal-danger-text">
+                    NFA REGULATED
                   </span>
                 )}
               </div>
-              <h2 className="mt-1.5 text-xl font-semibold">
+              <h2 className="mt-2 text-xl font-semibold tracking-tight text-ink-primary">
                 {asset.manufacturer_name} {asset.model}
               </h2>
-              <div className="mt-0.5 text-xs text-slate-300">
-                {formatCategory(asset.category)} • Caliber:{" "}
-                <strong>{asset.caliber_name || "N/A"}</strong> • Serial:{" "}
-                <span className="font-mono font-semibold text-white">{asset.serial_number}</span>
+              <div className="mt-0.5 text-xs text-ink-secondary">
+                {formatCategory(asset.category)} · {asset.caliber_name || "No caliber"} · S/N{" "}
+                <span className="font-mono font-semibold text-ink-primary">
+                  {asset.serial_number}
+                </span>
               </div>
             </div>
           )}
@@ -270,16 +273,16 @@ export const AssetDetailDrawer: React.FC = () => {
           <button
             type="button"
             onClick={closeAssetDrawer}
-            className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+            className="btn-ghost squircle-inner border border-line-subtle p-1.5"
             aria-label="Close detail drawer"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Action Strip */}
+        {/* Action Strip (Hick's Law: primary task first, secondary options in JTBD overflow) */}
         {asset && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-6 py-2.5 dark:border-slate-800 dark:bg-slate-900/90">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-subtle bg-surface-raised px-6 py-2.5">
             <div className="flex flex-wrap items-center gap-2">
               {asset.status === "in_vault" && (
                 <button
@@ -291,7 +294,7 @@ export const AssetDetailDrawer: React.FC = () => {
                   className="btn-primary btn-sm"
                 >
                   <ClipboardCheck className="h-3.5 w-3.5" />
-                  Sign Out to Officer
+                  Sign out to officer
                 </button>
               )}
               {asset.status === "checked_out" && (
@@ -304,16 +307,19 @@ export const AssetDetailDrawer: React.FC = () => {
                   className="btn-primary btn-sm"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  Return to Vault
+                  Return to vault
                 </button>
               )}
               <button
                 type="button"
-                onClick={handlePrintCustodyReceipt}
+                onClick={() => {
+                  closeAssetDrawer();
+                  stageAssetsForView("armorer", [asset.id], "bulk_repair");
+                }}
                 className="btn-secondary btn-sm"
               >
-                <FileText className="h-3.5 w-3.5" />
-                PDF Custody Receipt
+                <Wrench className="h-3.5 w-3.5" />
+                Log repair
               </button>
               <button
                 type="button"
@@ -321,31 +327,53 @@ export const AssetDetailDrawer: React.FC = () => {
                 className="btn-secondary btn-sm"
               >
                 <Edit3 className="h-3.5 w-3.5" />
-                Edit Details
+                Edit
               </button>
             </div>
-            {asset.status !== "retired" && (
-              <button
-                type="button"
-                onClick={() => setRetireOpen(true)}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
-              >
-                <Archive className="h-3.5 w-3.5" />
-                Retire Asset
-              </button>
-            )}
+
+            <PopoverMenu
+              label="More asset actions"
+              triggerClassName="btn-secondary btn-sm px-2"
+              items={[
+                {
+                  id: "receipt",
+                  label: "Export PDF custody receipt",
+                  icon: <FileText className="h-4 w-4" />,
+                  onSelect: () => void handlePrintCustodyReceipt(),
+                },
+                {
+                  id: "barcode",
+                  label: "View barcode label",
+                  icon: <Printer className="h-4 w-4" />,
+                  onSelect: () => setTab("barcode"),
+                },
+                ...(asset.status !== "retired"
+                  ? [
+                      {
+                        id: "retire",
+                        label: "Retire asset",
+                        description: "Decommission from active rotation",
+                        icon: <Archive className="h-4 w-4" />,
+                        danger: true,
+                        dividerBefore: true,
+                        onSelect: () => setRetireOpen(true),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           </div>
         )}
 
-        {/* Tabs */}
-        <div className="flex overflow-x-auto border-b border-slate-200 bg-white px-6 dark:border-slate-800 dark:bg-slate-900">
+        {/* Tabs (Miller's Law: concise single-word labels) */}
+        <div className="flex overflow-x-auto border-b border-line-subtle bg-surface-elevated px-6">
           {[
-            { id: "overview" as const, label: "Overview & Custody", icon: ClipboardCheck },
-            { id: "bom" as const, label: "Live BOM & Time-Travel", icon: Layers },
-            { id: "repairs" as const, label: "Repair & Part History", icon: Wrench },
+            { id: "overview" as const, label: "Overview", icon: ClipboardCheck },
+            { id: "bom" as const, label: "Parts", icon: Layers },
+            { id: "repairs" as const, label: "Repairs", icon: Wrench },
             { id: "photos" as const, label: `Photos (${photos.length})`, icon: Camera },
-            { id: "barcode" as const, label: "QR / Barcode Label", icon: Printer },
-            { id: "audit" as const, label: "Immutable Audit Trail", icon: ShieldCheck },
+            { id: "barcode" as const, label: "Barcode", icon: Printer },
+            { id: "audit" as const, label: "Audit", icon: ShieldCheck },
           ].map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;
@@ -354,13 +382,13 @@ export const AssetDetailDrawer: React.FC = () => {
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3.5 py-3 text-xs font-semibold transition-colors ${
                   active
-                    ? "border-mo-navy text-mo-navy dark:border-mo-gold dark:text-teal-300"
-                    : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                    ? "border-accent-bar text-ink-primary"
+                    : "border-transparent text-ink-muted hover:text-ink-primary"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="h-3.5 w-3.5 opacity-80" />
                 {t.label}
               </button>
             );
@@ -371,90 +399,90 @@ export const AssetDetailDrawer: React.FC = () => {
         <div className="flex-1 overflow-y-auto p-6">
           {asset && tab === "overview" && (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {/* Proximity Group 1: Core Operational Specs */}
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {[
-                  { label: "Storage Site", val: asset.site_name },
-                  { label: "Vault / Rack", val: asset.location_name || "Main Vault" },
-                  { label: "Assigned Officer", val: asset.assigned_user_name || "In Vault" },
-                  { label: "Total Rounds Fired", val: `${formatNumber(asset.round_count)} rds` },
+                  { label: "Storage site", val: asset.site_name, sub: asset.location_name || "Main Vault" },
+                  { label: "Assigned custody", val: asset.assigned_user_name || "In vault", sub: null },
+                  { label: "Round count", val: `${formatNumber(asset.round_count)} rds`, mono: true },
                   {
-                    label: "Barrel Length",
-                    val: asset.barrel_length_in ? `${asset.barrel_length_in}"` : "—",
+                    label: "Barrel / OAL",
+                    val: asset.barrel_length_in ? `${asset.barrel_length_in}" bbl` : "—",
+                    sub: asset.overall_length_in ? `${asset.overall_length_in}" OAL` : undefined,
                   },
+                  { label: "Action / finish", val: asset.action_type || "—", sub: asset.finish || undefined },
                   {
-                    label: "Overall Length / Wt",
-                    val: `${asset.overall_length_in ? `${asset.overall_length_in}"` : "—"} / ${
-                      asset.weight_oz ? `${asset.weight_oz} oz` : "—"
-                    }`,
+                    label: "Weight / acquisition",
+                    val: asset.weight_oz ? `${asset.weight_oz} oz` : formatCurrency(asset.acquisition_cost),
+                    sub: formatDate(asset.acquisition_date),
                   },
-                  { label: "Action / Finish", val: `${asset.action_type || "—"} • ${asset.finish || "—"}` },
-                  {
-                    label: "Acquisition",
-                    val: `${formatDate(asset.acquisition_date)} (${formatCurrency(
-                      asset.acquisition_cost
-                    )})`,
-                  },
-                  { label: "Last Cleaned", val: formatDate(asset.last_cleaned_at) },
-                  { label: "Last Inspected", val: formatDate(asset.last_inspected_at) },
-                  { label: "Barcode Value", val: asset.barcode_value },
-                  { label: "NFA Tax Stamp", val: asset.nfa_tax_stamp || "Not Applicable" },
+                  { label: "Cleaned / inspected", val: formatDate(asset.last_cleaned_at), sub: `Inspected ${formatDate(asset.last_inspected_at)}` },
+                  { label: "Barcode / NFA", val: asset.barcode_value, mono: true, sub: asset.nfa_tax_stamp || undefined },
                 ].map((item) => (
                   <div
                     key={item.label}
-                    className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/40"
+                    className="squircle-inner border border-line-subtle bg-surface-raised p-3"
                   >
-                    <div className="text-xs font-semibold text-slate-400">{item.label}</div>
-                    <div className="mt-0.5 text-xs font-semibold text-slate-900 dark:text-white">
+                    <div className="kicker">{item.label}</div>
+                    <div
+                      className={`mt-1 truncate text-xs font-semibold text-ink-primary ${
+                        item.mono ? "font-mono tabular-nums" : ""
+                      }`}
+                    >
                       {item.val}
                     </div>
+                    {item.sub && (
+                      <div className="mt-0.5 truncate text-[11px] text-ink-secondary">{item.sub}</div>
+                    )}
                   </div>
                 ))}
               </div>
 
               {asset.notes && (
-                <div className="rounded-lg border border-slate-200 p-3.5 text-sm dark:border-slate-800">
-                  <div className="text-xs font-semibold text-slate-400">Armory Notes</div>
-                  <p className="mt-1 whitespace-pre-wrap text-slate-700 dark:text-slate-300">
+                <div className="squircle-mid border border-line-subtle bg-surface-raised p-4 text-sm">
+                  <div className="kicker">Armory notes</div>
+                  <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-ink-secondary">
                     {asset.notes}
                   </p>
                 </div>
               )}
 
+              {/* Proximity Group 2: Custody Ledger */}
               <div>
-                <h3 className="mb-2.5 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-                  <History className="h-4 w-4 text-mo-navy dark:text-teal-300" />
-                  Recent Check-Out &amp; Return Logbook
+                <h3 className="kicker mb-2.5 flex items-center gap-1.5">
+                  <History className="h-3.5 w-3.5 text-accent-text" />
+                  Recent custody ledger
                 </h3>
                 {custodyHistory.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-slate-800">
+                  <p className="squircle-mid border border-dashed border-line-strong p-5 text-center text-xs text-ink-muted">
                     No check-out or return transactions recorded for this asset yet.
                   </p>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="squircle-mid divide-y divide-line-subtle overflow-hidden border border-line-subtle bg-surface-raised">
                     {custodyHistory.map((tx) => (
                       <div
                         key={tx.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 p-3 text-xs dark:border-slate-800"
+                        className="flex flex-wrap items-start justify-between gap-2 px-4 py-3 text-xs"
                       >
                         <div>
                           <span
-                            className={`mr-2 inline-block rounded px-2 py-0.5 text-xs font-semibold ${
+                            className={`mr-2 inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${
                               tx.action === "checkout"
-                                ? "bg-slate-100 text-slate-800"
-                                : "bg-emerald-100 text-emerald-800"
+                                ? "border border-accent-soft-border bg-accent-soft text-accent-text"
+                                : "border border-signal-ok-border bg-signal-ok-bg text-signal-ok-text"
                             }`}
                           >
-                            {tx.action === "checkout" ? "Signed Out" : "Returned to Vault"}
+                            {tx.action === "checkout" ? "Signed out" : "Returned"}
                           </span>
-                          <strong>{tx.recipient_name}</strong>
+                          <strong className="text-ink-primary">{tx.recipient_name}</strong>
                           {tx.recipient_badge ? ` (Badge #${tx.recipient_badge})` : ""}
-                          {tx.purpose ? ` • ${tx.purpose}` : ""}
-                          {tx.rounds_fired > 0 ? ` • ${tx.rounds_fired} rounds fired` : ""}
-                          {tx.notes && <div className="mt-1 text-slate-500">{tx.notes}</div>}
+                          {tx.purpose ? ` · ${tx.purpose}` : ""}
+                          {tx.rounds_fired > 0 ? ` · +${tx.rounds_fired} rds` : ""}
+                          {tx.notes && <div className="mt-1 text-ink-secondary">{tx.notes}</div>}
                         </div>
-                        <div className="text-right text-xs text-slate-500">
+                        <div className="text-right font-mono text-[11px] text-ink-muted">
                           <div>{formatDateTime(tx.occurred_at)}</div>
-                          <div>Clerk: {tx.actor_name}</div>
+                          <div className="font-sans">Clerk: {tx.actor_name}</div>
                         </div>
                       </div>
                     ))}
@@ -476,11 +504,9 @@ export const AssetDetailDrawer: React.FC = () => {
           {asset && tab === "repairs" && (
             <div className="space-y-6">
               <div>
-                <h3 className="mb-2.5 text-sm font-semibold text-slate-900 dark:text-white">
-                  Repair Work Orders ({repairs.length})
-                </h3>
+                <h3 className="kicker mb-2.5">Repair work orders ({repairs.length})</h3>
                 {repairs.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-slate-800">
+                  <p className="squircle-mid border border-dashed border-line-strong p-5 text-center text-xs text-ink-muted">
                     No repair work orders recorded.
                   </p>
                 ) : (
@@ -488,34 +514,32 @@ export const AssetDetailDrawer: React.FC = () => {
                     {repairs.map((wo) => (
                       <div
                         key={wo.id}
-                        className="rounded-xl border border-slate-200 p-3.5 text-xs dark:border-slate-800"
+                        className="squircle-mid border border-line-subtle bg-surface-raised p-3.5 text-xs"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-semibold text-mo-navy dark:text-teal-300">
+                            <span className="font-mono font-semibold text-accent-text">
                               {wo.work_order_number}
                             </span>
                             <StatusBadge status={wo.status} />
-                            <span className="font-semibold text-slate-900 dark:text-white">
-                              {wo.summary}
-                            </span>
+                            <span className="font-semibold text-ink-primary">{wo.summary}</span>
                           </div>
-                          <span className="text-slate-500">{formatDateTime(wo.created_at)}</span>
+                          <span className="font-mono text-[11px] text-ink-muted">
+                            {formatDateTime(wo.created_at)}
+                          </span>
                         </div>
-                        <p className="mt-1.5 text-slate-600 dark:text-slate-300">
-                          {wo.detailed_notes}
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-500">
+                        <p className="mt-1.5 text-ink-secondary">{wo.detailed_notes}</p>
+                        <div className="mt-2 flex flex-wrap gap-3 text-[11.5px] text-ink-muted">
                           <span>Armorer: {wo.armorer_name}</span>
                           {wo.function_check_passed !== null && (
                             <span
                               className={
                                 wo.function_check_passed
-                                  ? "font-semibold text-emerald-700"
-                                  : "font-semibold text-red-700"
+                                  ? "font-semibold text-signal-ok-text"
+                                  : "font-semibold text-signal-danger-text"
                               }
                             >
-                              Function Check: {wo.function_check_passed ? "PASSED" : "FAILED"}
+                              Function check: {wo.function_check_passed ? "Passed" : "Failed"}
                             </span>
                           )}
                           {wo.parts_cost ? <span>Parts: {formatCurrency(wo.parts_cost)}</span> : null}
@@ -527,40 +551,38 @@ export const AssetDetailDrawer: React.FC = () => {
               </div>
 
               <div>
-                <h3 className="mb-2.5 text-sm font-semibold text-slate-900 dark:text-white">
-                  Component Swap &amp; Maintenance Timeline ({partHistory.length})
-                </h3>
+                <h3 className="kicker mb-2.5">Component swap timeline ({partHistory.length})</h3>
                 {partHistory.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500 dark:border-slate-800">
+                  <p className="squircle-mid border border-dashed border-line-strong p-5 text-center text-xs text-ink-muted">
                     No part-level history yet.
                   </p>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="squircle-mid divide-y divide-line-subtle overflow-hidden border border-line-subtle bg-surface-raised">
                     {partHistory.map((h) => (
-                      <div
-                        key={h.id}
-                        className="rounded-lg border border-slate-200 p-3 text-xs dark:border-slate-800"
-                      >
+                      <div key={h.id} className="p-3 text-xs">
                         <div className="flex justify-between gap-2">
                           <div>
-                            <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-semibold dark:bg-slate-800">
+                            <span className="mr-2 rounded border border-line-subtle bg-surface-sunken px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink-secondary">
                               {h.action}
                             </span>
-                            <strong>{h.component_name}</strong> ({h.part_code})
+                            <strong className="text-ink-primary">{h.component_name}</strong>{" "}
+                            <span className="text-ink-muted">({h.part_code})</span>
                           </div>
-                          <span className="text-slate-500">{formatDateTime(h.occurred_at)}</span>
+                          <span className="font-mono text-[11px] text-ink-muted">
+                            {formatDateTime(h.occurred_at)}
+                          </span>
                         </div>
                         {h.old_part_summary && (
-                          <div className="mt-1 text-red-700 dark:text-red-400">
+                          <div className="mt-1 text-signal-danger-text">
                             Removed: {h.old_part_summary}
                           </div>
                         )}
                         {h.new_part_summary && (
-                          <div className="mt-0.5 text-emerald-700 dark:text-emerald-400">
+                          <div className="mt-0.5 text-signal-ok-text">
                             Installed: {h.new_part_summary}
                           </div>
                         )}
-                        {h.notes && <div className="mt-1 text-slate-600 dark:text-slate-400">{h.notes}</div>}
+                        {h.notes && <div className="mt-1 text-ink-secondary">{h.notes}</div>}
                       </div>
                     ))}
                   </div>
@@ -571,21 +593,18 @@ export const AssetDetailDrawer: React.FC = () => {
 
           {asset && tab === "photos" && (
             <div className="space-y-5">
-              {/* Upload / Snap Photo Card */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-                      Upload or Snap Asset Photo
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Photos are automatically compressed, hashed with SHA-256, and synced across desktops &amp; mobile tablets.
-                    </p>
-                  </div>
+              <div className="squircle-mid border border-line-subtle bg-surface-raised p-4">
+                <div className="mb-3">
+                  <h3 className="text-sm font-semibold text-ink-primary">
+                    Upload or snap asset photo
+                  </h3>
+                  <p className="text-xs text-ink-secondary">
+                    Photos are compressed, hashed with SHA-256, and synced across desktops and paired tablets.
+                  </p>
                 </div>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
                   <div className="md:col-span-4">
-                    <label className="field-label">Photo Type</label>
+                    <label className="field-label">Photo type</label>
                     <select
                       className="input-field py-1.5 text-xs"
                       value={photoType}
@@ -599,11 +618,11 @@ export const AssetDetailDrawer: React.FC = () => {
                     </select>
                   </div>
                   <div className="md:col-span-5">
-                    <label className="field-label">Caption / Notes (Optional)</label>
+                    <label className="field-label">Caption (Optional)</label>
                     <input
                       type="text"
                       className="input-field py-1.5 text-xs"
-                      placeholder="e.g. Receiver serial close-up, optic scratch..."
+                      placeholder="e.g. Receiver serial close-up…"
                       value={photoCaption}
                       onChange={(e) => setPhotoCaption(e.target.value)}
                     />
@@ -632,11 +651,11 @@ export const AssetDetailDrawer: React.FC = () => {
                             source_device: "desktop",
                           });
                           setPhotoCaption("");
-                          addToast("success", "Photo Added", "Photo saved and hashed to asset gallery.");
+                          addToast("success", "Photo added", "Saved and hashed to asset gallery.");
                           bumpDataRevision();
                           await loadPhotos(asset.id);
                         } catch (err) {
-                          addToast("error", "Photo Upload Failed", extractErrorMessage(err));
+                          addToast("error", "Photo upload failed", extractErrorMessage(err));
                         } finally {
                           setUploadingPhoto(false);
                           if (fileInputRef.current) fileInputRef.current.value = "";
@@ -654,25 +673,24 @@ export const AssetDetailDrawer: React.FC = () => {
                       ) : (
                         <Upload className="h-4 w-4" />
                       )}
-                      {uploadingPhoto ? "Uploading..." : "Upload / Snap Photo"}
+                      {uploadingPhoto ? "Uploading…" : "Upload photo"}
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* Gallery Grid */}
               {loadingPhotos ? (
-                <div className="flex items-center justify-center py-12 text-slate-500">
+                <div className="flex items-center justify-center py-12 text-ink-muted">
                   <Loader2 className="h-6 w-6 animate-spin" />
                 </div>
               ) : photos.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center dark:border-slate-700">
-                  <ImageIcon className="mx-auto h-10 w-10 text-slate-300" />
-                  <div className="mt-2 text-sm font-semibold text-slate-700 dark:text-slate-300">
-                    No Photos Attached Yet
+                <div className="squircle-mid border border-dashed border-line-strong p-10 text-center">
+                  <ImageIcon className="mx-auto h-9 w-9 text-ink-muted opacity-60" />
+                  <div className="mt-2 text-sm font-semibold text-ink-primary">
+                    No photos attached
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Upload a photo above or snap one right from an iPad/iPhone using the Mobile Companion app.
+                  <p className="mt-1 text-xs text-ink-secondary">
+                    Upload a photo above or snap one from a paired phone or tablet.
                   </p>
                 </div>
               ) : (
@@ -680,30 +698,27 @@ export const AssetDetailDrawer: React.FC = () => {
                   {photos.map((p) => {
                     const src = photoDataUrls[p.id];
                     return (
-                      <div
-                        key={p.id}
-                        className="card flex flex-col overflow-hidden"
-                      >
+                      <div key={p.id} className="card flex flex-col overflow-hidden">
                         <button
                           type="button"
                           onClick={() => setLightboxPhoto(p)}
-                          className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100 dark:bg-slate-800"
+                          className="relative aspect-[4/3] w-full overflow-hidden bg-surface-sunken"
                         >
                           {src ? (
                             <img
                               src={src}
                               alt={p.caption || p.file_name}
-                              className="h-full w-full object-cover transition hover:scale-105"
+                              className="h-full w-full object-cover transition-transform duration-200 ease-out-expo hover:scale-105"
                             />
                           ) : (
-                            <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                            <div className="flex h-full items-center justify-center text-xs text-ink-muted">
                               Preview unavailable
                             </div>
                           )}
-                          <span className="absolute left-2 top-2 rounded-full bg-mo-navy/90 px-2 py-0.5 text-xs font-semibold text-white">
+                          <span className="absolute left-2 top-2 rounded-full bg-surface-sidebar/90 px-2 py-0.5 text-[11px] font-semibold text-ink-sidebar-active">
                             {formatPhotoType(p.photo_type)}
                           </span>
-                          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white">
+                          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white">
                             {p.source_device === "mobile" ? (
                               <Smartphone className="h-2.5 w-2.5" />
                             ) : (
@@ -714,30 +729,31 @@ export const AssetDetailDrawer: React.FC = () => {
                         </button>
                         <div className="flex flex-1 flex-col justify-between p-3 text-xs">
                           <div>
-                            <div className="font-semibold text-slate-900 dark:text-white">
+                            <div className="font-semibold text-ink-primary">
                               {p.caption || p.file_name}
                             </div>
-                            <div className="mt-1 text-xs text-slate-500">
-                              By {p.captured_by_name} • {formatDateTime(p.captured_at)}
+                            <div className="mt-1 text-ink-secondary">
+                              {p.captured_by_name} · {formatDateTime(p.captured_at)}
                             </div>
-                            <div className="mt-0.5 font-mono text-xs text-slate-400">
-                              {formatBytes(p.byte_size)} • SHA {shortHash(p.sha256)}
+                            <div className="mt-0.5 font-mono text-[11px] text-ink-muted">
+                              {formatBytes(p.byte_size)} · SHA {shortHash(p.sha256)}
                             </div>
                           </div>
-                          <div className="mt-2.5 flex justify-end border-t border-slate-100 pt-2 dark:border-slate-800">
+                          <div className="mt-2.5 flex justify-end border-t border-line-subtle pt-2">
                             <button
                               type="button"
                               onClick={async () => {
-                                if (!window.confirm("Archive this photo? It remains recorded in the audit ledger.")) return;
+                                if (!window.confirm("Archive this photo? It remains recorded in the audit ledger."))
+                                  return;
                                 try {
                                   await api.archiveAssetPhoto(newClientOpId(), p.id);
-                                  addToast("info", "Photo Archived", "Removed from active gallery.");
+                                  addToast("info", "Photo archived", "Removed from active gallery.");
                                   await loadPhotos(asset.id);
                                 } catch (err) {
-                                  addToast("error", "Archive Failed", extractErrorMessage(err));
+                                  addToast("error", "Archive failed", extractErrorMessage(err));
                                 }
                               }}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:underline dark:text-red-400"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-signal-danger-text hover:underline"
                             >
                               <Trash2 className="h-3 w-3" />
                               Archive
@@ -750,14 +766,17 @@ export const AssetDetailDrawer: React.FC = () => {
                 </div>
               )}
 
-              {/* Full-Size Lightbox Modal */}
               <Modal
                 open={Boolean(lightboxPhoto)}
                 onClose={() => setLightboxPhoto(null)}
-                title={lightboxPhoto ? `${formatPhotoType(lightboxPhoto.photo_type)} — ${asset.asset_tag}` : ""}
+                title={
+                  lightboxPhoto
+                    ? `${formatPhotoType(lightboxPhoto.photo_type)} — ${asset.asset_tag}`
+                    : ""
+                }
                 subtitle={
                   lightboxPhoto
-                    ? `${lightboxPhoto.caption || lightboxPhoto.file_name} • Captured by ${lightboxPhoto.captured_by_name} (${lightboxPhoto.source_device}) on ${formatDateTime(lightboxPhoto.captured_at)}`
+                    ? `${lightboxPhoto.caption || lightboxPhoto.file_name} · Captured by ${lightboxPhoto.captured_by_name} (${lightboxPhoto.source_device}) on ${formatDateTime(lightboxPhoto.captured_at)}`
                     : undefined
                 }
                 size="xl"
@@ -767,7 +786,7 @@ export const AssetDetailDrawer: React.FC = () => {
                     <img
                       src={photoDataUrls[lightboxPhoto.id]}
                       alt={lightboxPhoto.caption || lightboxPhoto.file_name}
-                      className="mx-auto max-h-[70vh] rounded-lg border border-slate-200 object-contain dark:border-slate-700"
+                      className="squircle-mid mx-auto max-h-[70vh] border border-line-subtle object-contain"
                     />
                   </div>
                 )}
@@ -779,9 +798,11 @@ export const AssetDetailDrawer: React.FC = () => {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold">Printable QR &amp; Code-128 Barcode Label</h3>
-                  <p className="text-xs text-slate-500">
-                    Stick on rifle stock, case, or vault shelf hook for instant USB scanning.
+                  <h3 className="text-sm font-semibold text-ink-primary">
+                    Printable QR &amp; Code-128 label
+                  </h3>
+                  <p className="text-xs text-ink-secondary">
+                    Attach to stock, case, or vault shelf hook for rapid USB or mobile scanning.
                   </p>
                 </div>
                 <button
@@ -791,46 +812,43 @@ export const AssetDetailDrawer: React.FC = () => {
                   className="btn-primary btn-sm"
                 >
                   <Printer className="h-4 w-4" />
-                  Print Label
+                  Print label
                 </button>
               </div>
               {barcodeSvg ? (
                 <div
                   id="printable-barcode-area"
-                  className="overflow-auto rounded-xl border border-slate-200 bg-white p-6 text-center"
+                  className="squircle-mid overflow-auto border border-line-subtle bg-white p-6 text-center"
                   dangerouslySetInnerHTML={{ __html: barcodeSvg }}
                 />
               ) : (
-                <div className="py-12 text-center text-xs text-slate-500">Generating label...</div>
+                <div className="py-12 text-center text-xs text-ink-muted">Generating label…</div>
               )}
             </div>
           )}
 
           {asset && tab === "audit" && (
-            <div className="space-y-2.5">
+            <div className="squircle-mid divide-y divide-line-subtle overflow-hidden border border-line-subtle bg-surface-raised">
               {auditEntries.length === 0 ? (
-                <p className="py-8 text-center text-xs text-slate-500">No audit entries found.</p>
+                <p className="py-8 text-center text-xs text-ink-muted">No audit entries found.</p>
               ) : (
                 auditEntries.map((ae) => (
-                  <div
-                    key={ae.seq_id}
-                    className="rounded-lg border border-slate-200 p-3 text-xs dark:border-slate-800"
-                  >
+                  <div key={ae.seq_id} className="p-3.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="mr-2 font-mono font-semibold text-slate-400">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[11px] font-semibold text-ink-muted">
                           #{ae.seq_id}
                         </span>
-                        <span className="rounded bg-mo-navy/10 px-2 py-0.5 font-mono text-xs font-semibold text-mo-navy dark:bg-mo-gold/20 dark:text-teal-300">
+                        <span className="squircle-inner border border-accent-soft-border bg-accent-soft px-2 py-0.5 font-mono text-[11px] font-semibold text-accent-text">
                           {ae.action_type}
                         </span>
-                        <span className="ml-2 font-semibold text-slate-900 dark:text-white">
-                          {ae.summary}
-                        </span>
+                        <span className="font-semibold text-ink-primary">{ae.summary}</span>
                       </div>
-                      <span className="text-slate-500">{formatDateTime(ae.occurred_at)}</span>
+                      <span className="font-mono text-[11px] text-ink-muted">
+                        {formatDateTime(ae.occurred_at)}
+                      </span>
                     </div>
-                    <div className="mt-1.5 flex flex-wrap items-center justify-between text-xs text-slate-500">
+                    <div className="mt-1.5 flex flex-wrap items-center justify-between text-[11px] text-ink-muted">
                       <span>Actor: {ae.actor_name}</span>
                       <span className="font-mono">SHA-256: {shortHash(ae.entry_hash)}</span>
                     </div>
@@ -840,7 +858,7 @@ export const AssetDetailDrawer: React.FC = () => {
             </div>
           )}
         </div>
-      </div>
+      </DraggableDrawer>
 
       {asset && (
         <>
@@ -853,17 +871,17 @@ export const AssetDetailDrawer: React.FC = () => {
           <ConfirmModal
             open={retireOpen}
             onClose={() => setRetireOpen(false)}
-            title={`Retire Asset ${asset.asset_tag}?`}
-            description="Retiring marks this asset as decommissioned and removes it from active vault rotation. Its full history remains permanently locked in the audit ledger."
-            confirmLabel="Retire Asset"
+            title={`Retire asset ${asset.asset_tag}?`}
+            description="Retiring removes this asset from active vault rotation. Its full custody and repair history remains locked in the audit ledger."
+            confirmLabel="Retire asset"
             danger
             requireReason
-            reasonLabel="Decommission / Retirement Reason"
+            reasonLabel="Decommission / retirement reason"
             busy={retiring}
             onConfirm={handleRetire}
           />
         </>
       )}
-    </div>
+    </>
   );
 };

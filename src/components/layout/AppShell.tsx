@@ -27,6 +27,7 @@ import {
 import { useApp, type NavView } from "../../context/AppContext";
 import { api, extractErrorMessage } from "../../lib/api";
 import { formatDateTime, formatRole } from "../../lib/format";
+import { Tooltip } from "../ui/Tooltip";
 
 interface NavItem {
   id: NavView;
@@ -59,7 +60,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
       { id: "reports", label: "Reports", subtitle: "Custom Excel, CSV & PDF", icon: FileBarChart2 },
       { id: "audit", label: "Audit log", subtitle: "Immutable SHA-256 trail", icon: ShieldCheck },
       { id: "sites", label: "Sites & locations", subtitle: "Vaults, racks & groups", icon: Building2 },
-      { id: "sync", label: "Mobile & sync", subtitle: "iPad QR & PC mesh sync", icon: Smartphone },
+      { id: "sync", label: "Mobile & sync", subtitle: "Tablet QR & PC mesh sync", icon: Smartphone },
       { id: "admin", label: "Settings", subtitle: "Users, Entra ID & data", icon: Settings },
     ],
   },
@@ -97,14 +98,26 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     ? Math.max(1, Math.ceil((mobileSession.idle_seconds_remaining || 0) / 60))
     : 0;
 
+  // Global Ctrl+K / Cmd+K shortcut for Quick Scan (Jakob's Law + Fitts' Law)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openQuickScan(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [openQuickScan]);
+
   const handleGlobalApprove = async (pendingId: string, deviceName: string) => {
     setApprovingId(pendingId);
     try {
       const updated = await api.approveMobilePairing(pendingId);
       setMobileSession(updated);
-      addToast("success", "Mobile Device Approved", `${deviceName} has been approved for this session.`);
+      addToast("success", "Mobile device approved", `${deviceName} can now sync with this session.`);
     } catch (err) {
-      addToast("error", "Approval Failed", extractErrorMessage(err));
+      addToast("error", "Approval failed", extractErrorMessage(err));
     } finally {
       setApprovingId(null);
     }
@@ -115,9 +128,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     try {
       const updated = await api.rejectMobilePairing(pendingId);
       setMobileSession(updated);
-      addToast("warning", "Pairing Rejected", `Blocked pairing attempt from ${deviceName}.`);
+      addToast("warning", "Pairing rejected", `Blocked pairing attempt from ${deviceName}.`);
     } catch (err) {
-      addToast("error", "Rejection Failed", extractErrorMessage(err));
+      addToast("error", "Rejection failed", extractErrorMessage(err));
     } finally {
       setApprovingId(null);
     }
@@ -130,34 +143,47 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         setNotifOpen(false);
       }
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setNotifOpen(false);
+    };
     document.addEventListener("mousedown", onDocClick);
-    return () => document.removeEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [notifOpen]);
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      {/* Left Navigation Sidebar */}
-      <aside className="flex w-56 shrink-0 flex-col border-r border-slate-200 bg-mo-navy text-white dark:border-slate-800 dark:bg-slate-950">
+    <div className="flex h-screen w-screen overflow-hidden bg-surface-canvas text-ink-primary">
+      {/* Left Command Rail */}
+      <aside className="flex w-[232px] shrink-0 flex-col border-r border-line-sidebar bg-surface-sidebar text-ink-sidebar">
         {/* Agency Brand */}
-        <div className="flex items-center gap-3 border-b border-white/10 px-4 py-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10 text-teal-200">
-            <Shield className="h-6 w-6" />
+        <div className="flex items-center gap-3 border-b border-line-sidebar px-4 py-4">
+          <div
+            className="squircle-mid flex h-9 w-9 shrink-0 items-center justify-center border border-line-sidebar"
+            style={{
+              backgroundColor: "var(--sidebar-active-bg)",
+              color: "var(--sidebar-active-bar)",
+            }}
+          >
+            <Shield className="h-[18px] w-[18px]" />
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-medium text-slate-300">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-sidebar-muted">
               Armory Tracker
             </div>
-            <div className="truncate text-sm font-semibold leading-tight text-white">
-              {systemStatus?.agency_name || "Asset Tracker"}
+            <div className="truncate text-sm font-semibold leading-tight tracking-tight text-ink-sidebar-active">
+              {systemStatus?.agency_name || "Armory Tracker"}
             </div>
           </div>
         </div>
 
-        {/* Navigation Sections */}
-        <nav className="flex-1 space-y-3 overflow-y-auto px-3 py-3">
+        {/* Navigation Sections (Miller's Law: 3 clear functional groups) */}
+        <nav className="flex-1 space-y-4 overflow-y-auto px-2.5 py-3.5" aria-label="Primary navigation">
           {NAV_GROUPS.map((grp) => (
             <div key={grp.title}>
-              <div className="mb-1 px-3 text-xs font-medium text-slate-400">
+              <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-ink-sidebar-muted">
                 {grp.title}
               </div>
               <div className="space-y-0.5">
@@ -171,28 +197,39 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       title={item.subtitle}
                       type="button"
                       onClick={() => setActiveView(item.id)}
-                      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition ${
+                      style={
                         active
-                          ? "bg-white/15 text-white font-semibold"
-                          : "text-slate-200 hover:bg-white/10 hover:text-white"
+                          ? {
+                              backgroundColor: "var(--sidebar-active-bg)",
+                              boxShadow: "var(--bevel-top)",
+                            }
+                          : undefined
+                      }
+                      className={`squircle-inner relative flex w-full items-center gap-2.5 px-2.5 py-2 text-left text-[13px] transition-all duration-150 ease-out-expo active:scale-[0.98] ${
+                        active
+                          ? "font-semibold text-ink-sidebar-active"
+                          : "font-medium text-ink-sidebar hover:bg-white/[0.06] hover:text-ink-sidebar-active"
                       }`}
                     >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 truncate text-sm leading-tight">
-                          <span className="truncate">{item.label}</span>
-                          {item.id === "sync" && (mobileSession?.active || lanServerInfo?.running) && (
-                            <span
-                              className="inline-flex h-2 w-2 shrink-0 rounded-full bg-emerald-400 ring-2 ring-emerald-400/40"
-                              title={
-                                mobileSession?.active
-                                  ? "Mobile Inventory Session Active"
-                                  : "LAN Sync Server Running"
-                              }
-                            />
-                          )}
-                        </div>
-                      </div>
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute bottom-1.5 left-0 top-1.5 w-[2.5px] rounded-full"
+                          style={{ backgroundColor: "var(--sidebar-active-bar)" }}
+                        />
+                      )}
+                      <Icon className="h-4 w-4 shrink-0 opacity-85" />
+                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                      {item.id === "sync" && (mobileSession?.active || lanServerInfo?.running) && (
+                        <span
+                          className="inline-flex h-2 w-2 shrink-0 rounded-full bg-signal-ok-dot ring-2 ring-signal-ok-dot/30"
+                          title={
+                            mobileSession?.active
+                              ? "Mobile Inventory Session Active"
+                              : "LAN Sync Server Running"
+                          }
+                        />
+                      )}
                     </button>
                   );
                 })}
@@ -201,21 +238,21 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           ))}
         </nav>
 
-        {/* Bottom User Card */}
-        <div className="border-t border-white/10 bg-black/10 p-3 dark:bg-slate-900/80">
+        {/* Bottom Operator Card */}
+        <div className="border-t border-line-sidebar bg-black/15 px-3.5 py-3">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="truncate text-sm font-semibold text-white">
+              <div className="truncate text-[13px] font-semibold text-ink-sidebar-active">
                 {currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : "Signed Out"}
               </div>
-              <div className="truncate text-xs text-mo-gold-light">
+              <div className="truncate text-[11px] text-ink-sidebar-muted">
                 {formatRole(currentUser?.role)}
               </div>
             </div>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white"
+              className="squircle-inner inline-flex items-center gap-1.5 border border-line-sidebar px-2.5 py-1.5 text-xs font-semibold text-ink-sidebar transition-all duration-150 ease-out-expo hover:bg-white/[0.08] hover:text-ink-sidebar-active active:scale-[0.97]"
               title="Lock workstation and sign out"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -225,102 +262,120 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </div>
       </aside>
 
-      {/* Main Content Area */}
+      {/* Main Workspace Column */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {/* Top Utility Bar */}
-        <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => openQuickScan(null)}
-              className="btn-secondary btn-sm py-2"
-            >
-              <QrCode className="h-4 w-4" />
-              Scan or enter code
-            </button>
+        <header className="flex h-[58px] shrink-0 items-center justify-between gap-4 border-b border-line-subtle bg-surface-topbar px-6">
+          <div className="flex items-center gap-2.5">
+            <Tooltip label="Scan barcode, QR, or enter serial" shortcut="Ctrl K">
+              <button
+                type="button"
+                onClick={() => openQuickScan(null)}
+                className="btn-secondary btn-sm py-1.5"
+              >
+                <QrCode className="h-4 w-4 text-ink-secondary" />
+                <span>Scan or enter code</span>
+                <kbd className="ml-1 hidden rounded border border-line-subtle bg-surface-sunken px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-muted sm:inline">
+                  Ctrl K
+                </kbd>
+              </button>
+            </Tooltip>
 
             {mobileSession?.active && (
               <button
                 type="button"
                 onClick={() => setActiveView("sync")}
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold tabular-nums transition-all duration-150 active:scale-[0.97] ${
                   mobileMinutesLeft <= 10
-                    ? "border-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-200"
-                    : "border-emerald-400 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200"
+                    ? "border-signal-warn-border bg-signal-warn-bg text-signal-warn-text"
+                    : "border-accent-soft-border bg-accent-soft text-accent-text"
                 }`}
-                title="Click to manage active mobile session or revoke devices"
+                title="Manage active mobile session or revoke devices"
               >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    mobileMinutesLeft <= 10 ? "bg-signal-warn-text" : "bg-signal-ok-dot"
+                  }`}
+                />
                 <Smartphone className="h-3.5 w-3.5" />
                 Mobile · {mobileMinutesLeft} min
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {/* Notification Bell */}
+          <div className="flex items-center gap-2">
+            {/* Notification Bell (Origin-aware Popover) */}
             <div ref={notifRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setNotifOpen((o) => !o)}
-                className="btn-secondary relative px-3 py-2"
-                aria-label="Open notifications"
-              >
-                <Bell className="h-4 w-4" />
-                <span className="hidden text-xs sm:inline">Alerts</span>
-                {unreadNotificationCount > 0 && (
-                  <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1 text-xs font-semibold text-white">
-                    {unreadNotificationCount}
-                  </span>
-                )}
-              </button>
+              <Tooltip label="Armory alerts & reminders">
+                <button
+                  type="button"
+                  onClick={() => setNotifOpen((o) => !o)}
+                  className="btn-secondary btn-sm relative py-1.5"
+                  aria-label="Open notifications"
+                  aria-expanded={notifOpen}
+                >
+                  <Bell className="h-4 w-4 text-ink-secondary" />
+                  <span className="hidden text-xs font-medium sm:inline">Alerts</span>
+                  {unreadNotificationCount > 0 && (
+                    <span className="flex h-[19px] min-w-[19px] items-center justify-center rounded-full border border-signal-danger-border bg-signal-danger-bg px-1 font-mono text-[11px] font-bold tabular-nums text-signal-danger-text">
+                      {unreadNotificationCount}
+                    </span>
+                  )}
+                </button>
+              </Tooltip>
 
               {notifOpen && (
-                <div className="absolute right-0 z-50 mt-2 w-96 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900">
-                  <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
-                    <span className="text-sm font-semibold">Armory Alerts &amp; Reminders</span>
+                <div
+                  className="animate-popover-in squircle-outer absolute right-0 z-50 mt-2 w-96 origin-top-right overflow-hidden border border-line-strong bg-surface-elevated"
+                  style={{ boxShadow: "var(--shadow-popover)" }}
+                >
+                  <div className="flex items-center justify-between border-b border-line-subtle bg-surface-sunken px-4 py-3">
+                    <span className="text-sm font-semibold text-ink-primary">
+                      Armory alerts
+                    </span>
                     <button
                       type="button"
                       onClick={() => {
                         setNotifOpen(false);
                         setActiveView("maintenance");
                       }}
-                      className="text-xs font-semibold text-mo-navy hover:underline dark:text-teal-300"
+                      className="text-xs font-semibold text-accent-text hover:underline"
                     >
-                      Open Inbox
+                      Open inbox
                     </button>
                   </div>
-                  <div className="max-h-96 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+                  <div className="max-h-96 divide-y divide-line-subtle overflow-y-auto">
                     {notifications.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-slate-500">
+                      <div className="p-6 text-center text-xs text-ink-muted">
                         All clear — no active armory alerts.
                       </div>
                     ) : (
                       notifications.slice(0, 15).map((n) => (
                         <div
                           key={n.id}
-                          className={`flex items-start justify-between gap-2 p-3.5 ${
-                            n.read ? "opacity-65" : "bg-amber-50/40 dark:bg-amber-950/15"
+                          className={`flex items-start justify-between gap-2.5 p-3.5 transition-colors ${
+                            n.read ? "opacity-65" : "bg-signal-warn-bg/50"
                           }`}
                         >
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-2">
                               <span
-                                className={`h-2 w-2 rounded-full ${
+                                className={`h-2 w-2 shrink-0 rounded-full ${
                                   n.severity === "critical"
-                                    ? "bg-red-600"
+                                    ? "bg-signal-danger-text"
                                     : n.severity === "warning"
-                                    ? "bg-amber-500"
-                                    : "bg-slate-500"
+                                    ? "bg-signal-warn-text"
+                                    : "bg-ink-muted"
                                 }`}
                               />
-                              <span className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+                              <span className="truncate text-xs font-semibold text-ink-primary">
                                 {n.title}
                               </span>
                             </div>
-                            <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                            <p className="mt-0.5 text-xs leading-relaxed text-ink-secondary">
                               {n.message}
                             </p>
-                            <div className="mt-1 text-xs text-slate-400">
+                            <div className="mt-1 font-mono text-[11px] text-ink-muted">
                               {formatDateTime(n.created_at)}
                             </div>
                           </div>
@@ -328,7 +383,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                             <button
                               type="button"
                               onClick={() => markNotificationRead(n.id)}
-                              className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700 dark:hover:bg-slate-800"
+                              className="btn-ghost p-1.5"
                               title="Mark read"
                             >
                               <CheckCheck className="h-4 w-4" />
@@ -343,76 +398,88 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </div>
 
             {/* Light/Dark Theme Toggle */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="btn-secondary px-3 py-2"
-              title="Switch light or dark theme"
-            >
-              {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-              <span className="hidden text-xs md:inline">
-                {theme === "light" ? "Dark" : "Light"}
-              </span>
-            </button>
+            <Tooltip label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="btn-secondary btn-sm py-1.5"
+                aria-label="Switch light or dark theme"
+              >
+                {theme === "light" ? (
+                  <Moon className="h-4 w-4 text-ink-secondary" />
+                ) : (
+                  <Sun className="h-4 w-4 text-ink-secondary" />
+                )}
+                <span className="hidden text-xs font-medium md:inline">
+                  {theme === "light" ? "Dark" : "Light"}
+                </span>
+              </button>
+            </Tooltip>
           </div>
         </header>
 
         {/* Scrollable View Canvas */}
-        <main key={activeView} className="flex-1 overflow-y-auto p-5 xl:p-6">{children}</main>
+        <main key={activeView} className="animate-view-in flex-1 overflow-y-auto p-5 xl:p-6">
+          {children}
+        </main>
       </div>
 
-      {/* Global Visual Pairing Approval Modal (Appears on top of ANY view!) */}
+      {/* Global Visual Pairing Approval Modal */}
       {firstPendingDevice && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+          className="animate-scrim-in fixed inset-0 z-[70] flex items-center justify-center p-4 backdrop-blur-[1px]"
+          style={{ backgroundColor: "var(--surface-scrim)" }}
           role="dialog"
           aria-modal="true"
           aria-label="Approve Mobile Device Pairing"
         >
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl border-2 border-mo-gold bg-white shadow-2xl dark:bg-slate-900">
-            <div className="flex items-center gap-3 bg-mo-navy px-6 py-4 text-white">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-mo-gold text-mo-navy-dark">
-                <ShieldAlert className="h-6 w-6" />
+          <div
+            className="animate-modal-in squircle-outer w-full max-w-lg overflow-hidden border border-line-strong bg-surface-elevated"
+            style={{ boxShadow: "var(--shadow-modal)" }}
+          >
+            <div className="flex items-center gap-3 border-b border-line-sidebar bg-surface-sidebar px-6 py-4 text-ink-sidebar-active">
+              <div
+                className="squircle-mid flex h-10 w-10 shrink-0 items-center justify-center border border-accent-soft-border bg-accent-soft text-accent-text"
+              >
+                <ShieldAlert className="h-5 w-5" />
               </div>
               <div>
-                <div className="text-xs font-semibold text-mo-gold-light">
-                  Mobile pairing
+                <div className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-sidebar-muted">
+                  Mobile pairing request
                 </div>
                 <h2 className="text-lg font-semibold">Connect this device?</h2>
               </div>
             </div>
 
             <div className="space-y-5 p-6">
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Confirm this <strong>6-digit verification code</strong> matches what is shown on your iPad or phone screen before approving:
+              <p className="text-sm leading-relaxed text-ink-secondary">
+                Confirm this <strong className="text-ink-primary">6-digit code</strong> matches the code on your phone or tablet before approving:
               </p>
 
-              {/* Giant High-Contrast 6-Digit SAS Verification Code */}
-              <div className="rounded-2xl border-2 border-mo-navy bg-mo-gold-pale py-5 text-center dark:border-mo-gold dark:bg-slate-950">
-                <div className="text-xs font-semibold text-slate-500">
-                  6-Digit Verification Code
-                </div>
-                <div className="mt-1 font-mono text-5xl font-semibold tracking-[0.2em] text-mo-navy dark:text-teal-300">
+              {/* High-Contrast 6-Digit SAS Verification Code */}
+              <div className="squircle-mid border border-accent-soft-border bg-accent-soft py-5 text-center">
+                <div className="kicker">6-digit verification code</div>
+                <div className="mt-1.5 font-mono text-5xl font-semibold tracking-[0.22em] tabular-nums text-accent-text">
                   {firstPendingDevice.verification_code}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="squircle-mid grid grid-cols-2 gap-3 border border-line-subtle bg-surface-sunken p-3.5 text-xs">
                 <div>
-                  <div className="text-xs font-semibold text-slate-400">Device Name</div>
-                  <div className="mt-0.5 font-semibold text-slate-900 dark:text-white">
+                  <div className="kicker">Device</div>
+                  <div className="mt-0.5 font-semibold text-ink-primary">
                     {firstPendingDevice.device_name}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs font-semibold text-slate-400">Remote IP</div>
-                  <div className="mt-0.5 font-mono font-semibold text-slate-900 dark:text-white">
+                  <div className="kicker">Remote IP</div>
+                  <div className="mt-0.5 font-mono font-semibold text-ink-primary">
                     {firstPendingDevice.remote_ip}
                   </div>
                 </div>
                 <div className="col-span-2">
-                  <div className="text-xs font-semibold text-slate-400">Browser / User Agent</div>
-                  <div className="mt-0.5 truncate font-mono text-xs text-slate-600 dark:text-slate-300">
+                  <div className="kicker">Browser</div>
+                  <div className="mt-0.5 truncate font-mono text-xs text-ink-secondary">
                     {firstPendingDevice.user_agent}
                   </div>
                 </div>
@@ -428,7 +495,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       firstPendingDevice.device_name
                     )
                   }
-                  className="btn-danger py-3 text-sm"
+                  className="btn-danger py-2.5 text-sm"
                 >
                   <XCircle className="h-4 w-4" />
                   Reject
@@ -442,7 +509,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                       firstPendingDevice.device_name
                     )
                   }
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-50"
+                  className="btn-primary py-2.5 text-sm"
                 >
                   {approvingId === firstPendingDevice.pending_id ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

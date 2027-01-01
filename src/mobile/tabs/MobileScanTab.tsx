@@ -198,7 +198,7 @@ export const MobileScanTab: React.FC<MobileScanTabProps> = ({
   return (
     <div className="space-y-4">
       <div className="card p-4">
-        <h2 className="mb-2 text-sm font-extrabold text-mo-navy">
+        <h2 className="mb-2 text-sm font-extrabold text-accent-text">
           Scan Barcode / QR or Enter Serial #
         </h2>
         <BarcodeCameraScanner
@@ -219,7 +219,7 @@ export const MobileScanTab: React.FC<MobileScanTabProps> = ({
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="rounded bg-mo-navy px-2 py-0.5 font-mono text-xs font-extrabold text-mo-gold">
+                <span className="squircle-inner border border-accent-soft-border bg-accent-soft px-2 py-0.5 font-mono text-xs font-semibold text-accent-text">
                   {selectedAsset.asset_tag}
                 </span>
                 <StatusBadge status={selectedAsset.status} size="md" />
@@ -432,7 +432,7 @@ export const MobileScanTab: React.FC<MobileScanTabProps> = ({
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-extrabold text-mo-navy">
+                  <span className="font-mono text-xs font-extrabold text-accent-text">
                     {a.asset_tag}
                   </span>
                   <span className="truncate text-sm font-bold text-slate-900">

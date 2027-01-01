@@ -78,93 +78,90 @@ export const QuickScanModal: React.FC = () => {
       <Modal
         open={quickScanOpen}
         onClose={closeQuickScan}
-        title="Quick Scan — Barcode, QR, Asset Tag, or Serial #"
-        subtitle="Scan with any USB barcode/QR scanner or type a tag/serial number below for instant 1-click vault actions."
+        title="Scan or enter code"
+        subtitle="Scan with a USB barcode/QR reader or type an asset tag or serial number."
         size="md"
       >
-        <div className="space-y-5">
+        <div className="space-y-4">
           <form onSubmit={handleSubmit} className="flex gap-2">
             <div className="relative flex-1">
-              <ScanBarcode className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <ScanBarcode className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
               <input
                 type="text"
                 autoFocus
                 data-scanner-input="true"
                 className="input-field pl-9 font-mono"
-                placeholder="Scan or enter Tag #, Barcode, or Serial #..."
+                placeholder="Scan or enter tag, barcode, or serial number…"
                 value={codeInput}
                 onChange={(e) => setCodeInput(e.target.value)}
               />
             </div>
             <button type="submit" disabled={loading || !codeInput.trim()} className="btn-primary">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-              Look Up
+              Look up
             </button>
           </form>
 
           {error && (
-            <div className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200">
+            <div className="squircle-inner border border-signal-danger-border bg-signal-danger-bg p-3 text-sm text-signal-danger-text">
               {error}
             </div>
           )}
 
           {notFound && (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-center dark:border-amber-800 dark:bg-amber-950/40">
-              <div className="text-sm font-semibold text-amber-900 dark:text-amber-200">
-                No Asset Matched "{codeInput}"
+            <div className="squircle-mid border border-signal-warn-border bg-signal-warn-bg p-5 text-center">
+              <div className="text-sm font-semibold text-signal-warn-text">
+                No asset matched "{codeInput}"
               </div>
-              <p className="mt-1 text-xs text-amber-800/90 dark:text-amber-300">
-                Check the barcode or serial number, or register this item in Asset Inventory.
+              <p className="mt-1 text-xs text-ink-secondary">
+                Check the barcode or serial number, or register this item in Inventory.
               </p>
             </div>
           )}
 
           {asset && (
-            <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800/50">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-semibold text-mo-navy dark:text-teal-300">
-                      {asset.asset_tag}
-                    </span>
-                    <StatusBadge status={asset.status} size="md" />
-                    <ConditionBadge condition={asset.condition} />
-                  </div>
-                  <h3 className="mt-1.5 text-lg font-semibold text-slate-900 dark:text-white">
-                    {asset.manufacturer_name} {asset.model}
-                  </h3>
-                  <div className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
-                    {formatCategory(asset.category)} • Caliber:{" "}
-                    <strong>{asset.caliber_name || "N/A"}</strong> • Serial:{" "}
-                    <span className="font-mono font-semibold">{asset.serial_number}</span>
-                  </div>
+            <div className="squircle-mid space-y-4 border border-line-subtle bg-surface-sunken p-4">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="squircle-inner border border-accent-soft-border bg-accent-soft px-2 py-0.5 font-mono text-xs font-semibold text-accent-text">
+                    {asset.asset_tag}
+                  </span>
+                  <StatusBadge status={asset.status} size="md" />
+                  <ConditionBadge condition={asset.condition} />
+                </div>
+                <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink-primary">
+                  {asset.manufacturer_name} {asset.model}
+                </h3>
+                <div className="mt-0.5 text-xs text-ink-secondary">
+                  {formatCategory(asset.category)} · Caliber{" "}
+                  <strong className="text-ink-primary">{asset.caliber_name || "N/A"}</strong> · S/N{" "}
+                  <span className="font-mono font-semibold text-ink-primary">
+                    {asset.serial_number}
+                  </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-2.5 text-xs">
-                <div className="rounded-lg bg-white p-2.5 shadow-sm dark:bg-slate-900">
-                  <div className="text-xs font-semibold text-slate-400">Site &amp; Vault</div>
-                  <div className="mt-0.5 font-semibold text-slate-900 dark:text-white">
-                    {asset.site_name}
-                  </div>
-                  <div className="text-xs text-slate-500">{asset.location_name || "Unassigned Shelf"}</div>
+                <div className="squircle-inner border border-line-subtle bg-surface-raised p-2.5">
+                  <div className="kicker">Site &amp; vault</div>
+                  <div className="mt-0.5 font-semibold text-ink-primary">{asset.site_name}</div>
+                  <div className="text-ink-muted">{asset.location_name || "Unassigned shelf"}</div>
                 </div>
-                <div className="rounded-lg bg-white p-2.5 shadow-sm dark:bg-slate-900">
-                  <div className="text-xs font-semibold text-slate-400">Assigned Officer</div>
-                  <div className="mt-0.5 font-semibold text-slate-900 dark:text-white">
-                    {asset.assigned_user_name || "In Vault"}
+                <div className="squircle-inner border border-line-subtle bg-surface-raised p-2.5">
+                  <div className="kicker">Custody</div>
+                  <div className="mt-0.5 font-semibold text-ink-primary">
+                    {asset.assigned_user_name || "In vault"}
                   </div>
                 </div>
-                <div className="rounded-lg bg-white p-2.5 shadow-sm dark:bg-slate-900">
-                  <div className="text-xs font-semibold text-slate-400">Round Count</div>
-                  <div className="mt-0.5 font-mono font-semibold text-slate-900 dark:text-white">
-                    {formatNumber(asset.round_count)} rds
+                <div className="squircle-inner border border-line-subtle bg-surface-raised p-2.5">
+                  <div className="kicker">Rounds</div>
+                  <div className="mt-0.5 font-mono font-semibold tabular-nums text-ink-primary">
+                    {formatNumber(asset.round_count)}
                   </div>
                 </div>
               </div>
 
-              {/* 1-Click Smart Actions */}
-              <div className="grid grid-cols-1 gap-2.5 pt-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-2">
                 {asset.status === "in_vault" && (
                   <button
                     type="button"
@@ -172,10 +169,10 @@ export const QuickScanModal: React.FC = () => {
                       closeQuickScan();
                       stageAssetsForView("custody", [asset.id], "checkout");
                     }}
-                    className="btn-primary py-3"
+                    className="btn-primary py-2.5"
                   >
                     <ClipboardCheck className="h-4 w-4" />
-                    Sign Out to Officer
+                    Sign out to officer
                   </button>
                 )}
 
@@ -186,10 +183,10 @@ export const QuickScanModal: React.FC = () => {
                       closeQuickScan();
                       stageAssetsForView("custody", [asset.id], "checkin");
                     }}
-                    className="btn-primary py-3"
+                    className="btn-primary py-2.5"
                   >
                     <RotateCcw className="h-4 w-4" />
-                    Return to Vault
+                    Return to vault
                   </button>
                 )}
 
@@ -199,19 +196,19 @@ export const QuickScanModal: React.FC = () => {
                     closeQuickScan();
                     openAssetDrawer(asset.id, "bom");
                   }}
-                  className="btn-secondary py-3"
+                  className="btn-secondary py-2.5"
                 >
                   <Wrench className="h-4 w-4" />
-                  Open BOM &amp; Repairs
+                  Parts &amp; repairs
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setPrintOpen(true)}
-                  className="btn-secondary py-3"
+                  className="btn-secondary py-2.5"
                 >
                   <Printer className="h-4 w-4" />
-                  Print QR/Barcode Label
+                  Print label
                 </button>
 
                 <button
@@ -220,10 +217,10 @@ export const QuickScanModal: React.FC = () => {
                     closeQuickScan();
                     openAssetDrawer(asset.id, "overview");
                   }}
-                  className="btn-secondary py-3"
+                  className="btn-secondary py-2.5"
                 >
                   <ExternalLink className="h-4 w-4" />
-                  Open Full Asset Record
+                  Open full record
                 </button>
               </div>
             </div>

@@ -404,7 +404,7 @@ export const SyncNetworkView: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-mo-navy dark:text-white">
+          <h1 className="text-2xl font-semibold text-ink-primary">
             Mobile &amp; sync
           </h1>
         </div>
@@ -418,7 +418,7 @@ export const SyncNetworkView: React.FC = () => {
       {/* SECTION 1: TIME-BOXED ZERO-TRUST MOBILE INVENTORY SESSION             */}
       {/* ===================================================================== */}
       <div className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 border-line-subtle dark:bg-surface-raised">
           <div className="flex items-center gap-3">
             <Smartphone className="h-5 w-5 text-slate-500" />
             <h2 className="font-semibold">{isSessionActive ? "Mobile inventory session" : "Connect a phone or tablet"}</h2>
@@ -446,7 +446,7 @@ export const SyncNetworkView: React.FC = () => {
             {(proxyMode === "direct_lan" || proxyMode === "automatic") && (
               <div className="space-y-1 text-sm">
                 <p>Scan the QR code and approve your device. After unlock, the app tries a direct connection automatically.</p>
-                <p className="text-slate-600 dark:text-slate-300">
+                <p className="text-ink-secondary">
                   {proxyMode === "automatic" && serverInfo?.has_deployment_relay
                     ? "Your organization’s HTTPS relay handles pairing and stays available if a direct connection fails."
                     : "The tablet must reach this PC for pairing. The page and fallback use unencrypted HTTP. Use a trusted network or protected VPN."}
@@ -460,7 +460,7 @@ export const SyncNetworkView: React.FC = () => {
                 Live scanning requires camera permission. Issuing a certificate publishes the PC’s DNS name in certificate transparency logs.
               </p>
             )}
-            <details className="disclosure border-t border-slate-200 dark:border-slate-700">
+            <details className="disclosure border-t border-line-subtle">
               <summary>Connection settings
                 <small>{proxyMode === "automatic" ? `Automatic · ${serverInfo?.has_deployment_relay ? "Organization relay" : "Local network"}`
                   : proxyMode === "direct_lan" ? `Direct · ${lanIp || serverInfo?.local_ips[0] || "Automatic"}`
@@ -481,7 +481,7 @@ export const SyncNetworkView: React.FC = () => {
                   {import.meta.env.DEV && <option value="cloudflared">Development · Cloudflare Quick Tunnel</option>}
                 </select>
               </label>
-            {proxyMode !== "direct_lan" && proxyMode !== "automatic" && <p className="self-center text-sm text-slate-600 dark:text-slate-300">
+            {proxyMode !== "direct_lan" && proxyMode !== "automatic" && <p className="self-center text-sm text-ink-secondary">
               {proxyMode === "tailscale"
                 ? "Requires an HTTPS-enabled tailnet. Existing Serve routes will be left untouched."
                 : proxyMode === "relay_ws"
@@ -538,7 +538,7 @@ export const SyncNetworkView: React.FC = () => {
             </div>
             </details>
 
-            <details className="disclosure border-y border-slate-200 dark:border-slate-700">
+            <details className="disclosure border-y border-line-subtle">
               <summary>Session settings
                 <small>{requirePin ? "PIN required" : "No PIN"} · {idleTimeoutMinutes} min idle · {allowMultipleDevices ? "Multiple devices" : "One device"}</small>
               </summary>
@@ -552,7 +552,7 @@ export const SyncNetworkView: React.FC = () => {
               </select>
             </label>
             <div className="grid grid-cols-1 gap-3 pb-4 md:grid-cols-3">
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/40">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs border-line-subtle dark:bg-surface-sunken">
                 <input
                   type="checkbox"
                   checked={requirePin}
@@ -560,14 +560,14 @@ export const SyncNetworkView: React.FC = () => {
                   className="mt-0.5 h-4 w-4 rounded"
                 />
                 <span>
-                  <strong className="block text-slate-900 dark:text-white">
+                  <strong className="block text-ink-primary">
                     Require Quick PIN
                   </strong>
                   <span className="text-slate-500">5 failed PIN tries lock &amp; terminate session</span>
                 </span>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/40">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs border-line-subtle dark:bg-surface-sunken">
                 <input
                   type="checkbox"
                   checked={wipeCacheOnEnd}
@@ -575,14 +575,14 @@ export const SyncNetworkView: React.FC = () => {
                   className="mt-0.5 h-4 w-4 rounded"
                 />
                 <span>
-                  <strong className="block text-slate-900 dark:text-white">
+                  <strong className="block text-ink-primary">
                     Clear local cache on session end
                   </strong>
                   <span className="text-slate-500">Safely keeps any unsynced vault queue until uploaded</span>
                 </span>
               </label>
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/40">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs border-line-subtle dark:bg-surface-sunken">
                 <input
                   type="checkbox"
                   checked={allowMultipleDevices}
@@ -590,7 +590,7 @@ export const SyncNetworkView: React.FC = () => {
                   className="mt-0.5 h-4 w-4 rounded"
                 />
                 <span>
-                  <strong className="block text-slate-900 dark:text-white">
+                  <strong className="block text-ink-primary">
                     Allow Multiple Mobile Devices
                   </strong>
                   <span className="text-slate-500">Each device needs a new QR code</span>
@@ -622,11 +622,11 @@ export const SyncNetworkView: React.FC = () => {
                     : "border-emerald-300 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-950/30"
                 }`}
               >
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
                   <Clock className="h-3.5 w-3.5" />
                   Idle Auto-Shutdown Countdown
                 </div>
-                <div className="mt-1 font-mono text-2xl font-semibold text-mo-navy dark:text-white">
+                <div className="mt-1 font-mono text-2xl font-semibold text-ink-primary">
                   {formatMmSs(idleCountdownSecs)}{" "}
                   <span className="font-sans text-xs font-semibold text-slate-500">
                     remaining
@@ -634,12 +634,12 @@ export const SyncNetworkView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 border-line-subtle dark:bg-surface-sunken">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                   <Globe className="h-3.5 w-3.5" />
                   Connection
                 </div>
-                <div className="mt-1 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="mt-1 flex items-center gap-2 text-sm font-semibold text-ink-primary">
                   <span
                     className={`h-2.5 w-2.5 rounded-full ${
                       mobileSession?.proxy_connected ? "bg-emerald-500" : "bg-amber-500"
@@ -662,19 +662,19 @@ export const SyncNetworkView: React.FC = () => {
                 )}
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 border-line-subtle dark:bg-surface-sunken">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                   <Lock className="h-3.5 w-3.5" />
                   Session Security Policy
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs font-semibold">
-                  <span className="rounded bg-mo-navy/10 px-2 py-0.5 text-mo-navy dark:bg-mo-gold/20 dark:text-teal-300">
+                  <span className="rounded bg-accent-soft px-2 py-0.5 text-accent-text bg-accent-soft text-accent-text">
                     {mobileSession?.require_pin ? "PIN Required" : "No PIN"}
                   </span>
                   <span className="rounded bg-emerald-100 px-2 py-0.5 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
                     {mobileSession?.wipe_cache_on_end ? "Auto-Wipe On End" : "Keep Cache"}
                   </span>
-                  <span className="rounded bg-slate-200 px-2 py-0.5 font-mono text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                  <span className="rounded bg-slate-200 px-2 py-0.5 font-mono text-slate-700 dark:bg-surface-elevated dark:text-ink-primary">
                     Slug: {mobileSession?.ephemeral_slug?.slice(0, 8)}…
                   </span>
                 </div>
@@ -682,7 +682,7 @@ export const SyncNetworkView: React.FC = () => {
             </div>
 
             {!mobileSession?.proxy_connected ? (
-              <div className="rounded-lg border border-slate-200 p-5 dark:border-slate-700" role="status">
+              <div className="rounded-lg border border-slate-200 p-5 border-line-subtle" role="status">
                 <h3 className="font-semibold">{mobileSession?.proxy_error ? "Connection unavailable" : "Checking the mobile page…"}</h3>
                 <p className="mt-1 text-sm">
                   The code will appear when this PC can load the mobile page and its script.
@@ -690,11 +690,11 @@ export const SyncNetworkView: React.FC = () => {
                 </p>
               </div>
             ) : (
-            <div className="grid grid-cols-1 gap-5 rounded-xl border border-slate-200 bg-slate-50/70 p-5 dark:border-slate-800 dark:bg-slate-800/30 lg:grid-cols-12">
-              <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-4 text-center dark:border-slate-700 dark:bg-slate-950 lg:col-span-5">
+            <div className="grid grid-cols-1 gap-5 rounded-xl border border-slate-200 bg-slate-50/70 p-5 border-line-subtle dark:bg-surface-sunken lg:grid-cols-12">
+              <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-4 text-center border-line-subtle dark:bg-surface-sunken lg:col-span-5">
                 {mobileSession?.pairing_qr_svg && qrSecondsLeft > 0 ? (
                   <>
-                    <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-mo-navy dark:text-teal-300">
+                    <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-accent-text">
                       <QrCode className="h-4 w-4" />
                       One-Time Signed Pairing QR
                     </div>
@@ -743,7 +743,7 @@ export const SyncNetworkView: React.FC = () => {
 
               <div className="flex flex-col justify-between space-y-4 lg:col-span-7">
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  <h3 className="text-sm font-semibold text-ink-primary">
                     Pair your device
                   </h3>
                   <ol className="list-decimal space-y-2 pl-5 text-sm">
@@ -751,14 +751,14 @@ export const SyncNetworkView: React.FC = () => {
                     <li>Compare the six digits on both screens before approving the device here.</li>
                     {mobileSession?.require_pin && <li>Enter your Quick PIN on the device.</li>}
                   </ol>
-                  <p className="break-all text-sm text-slate-600 dark:text-slate-300">{mobileSession?.proxy_public_url}</p>
+                  <p className="break-all text-sm text-ink-secondary">{mobileSession?.proxy_public_url}</p>
                   {mobileSession.proxy_mode === "direct_lan" && !mobileSession.pairing_page_requested && blocked}
                   {mobileSession.pairing_open && (
-                    <div role="status" className="space-y-1 border-t border-slate-200 pt-3 text-sm dark:border-slate-700">
+                    <div role="status" className="space-y-1 border-t border-slate-200 pt-3 text-sm border-line-subtle">
                       <strong>{mobileSession.pairing_page_requested
                         ? "Pairing link reached this PC"
                         : "Waiting for the pairing link to open"}</strong>
-                      <p className="text-slate-600 dark:text-slate-300">
+                      <p className="text-ink-secondary">
                         {mobileSession.pairing_page_requested
                           ? "Waiting for the device to request approval. Open the link in the tablet’s browser if you only see a preview."
                           : mobileSession.proxy_mode === "direct_lan"
@@ -773,7 +773,7 @@ export const SyncNetworkView: React.FC = () => {
                   <details className="disclosure">
                     <summary>Show private pairing link</summary>
                     <div className="flex items-center gap-2">
-                      <code className="flex-1 truncate rounded border border-amber-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800 dark:border-amber-900 dark:bg-slate-900 dark:text-slate-200">
+                      <code className="flex-1 truncate rounded border border-amber-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800 dark:border-amber-900 dark:bg-surface-raised dark:text-ink-primary">
                         {mobileSession.pairing_url}
                       </code>
                       <button
@@ -794,23 +794,23 @@ export const SyncNetworkView: React.FC = () => {
 
             {/* Pending Approval Requests (also popped up globally in AppShell!) */}
             {mobileSession && mobileSession.pending_devices.length > 0 && (
-              <div className="space-y-2.5 rounded-xl border-2 border-mo-gold bg-mo-gold-pale/60 p-4 dark:border-amber-700 dark:bg-amber-950/30">
-                <div className="flex items-center gap-2 text-sm font-semibold text-mo-navy dark:text-amber-200">
-                  <ShieldAlert className="h-5 w-5 text-teal-700 dark:text-teal-300" />
+              <div className="space-y-2.5 rounded-xl border-2 border-accent-soft-border bg-accent-soft p-4 dark:border-amber-700 dark:bg-amber-950/30">
+                <div className="flex items-center gap-2 text-sm font-semibold text-accent-text dark:text-amber-200">
+                  <ShieldAlert className="h-5 w-5 text-accent-text" />
                   Pending Pairing Approvals ({mobileSession.pending_devices.length})
                 </div>
                 {mobileSession.pending_devices.map((pd) => (
                   <div
                     key={pd.pending_id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-white p-3.5 dark:border-slate-700 dark:bg-slate-900"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-white p-3.5 border-line-subtle dark:bg-surface-raised"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="rounded bg-mo-navy px-2.5 py-1 font-mono text-base font-semibold tracking-widest text-teal-700 dark:text-teal-300">
+                        <span className="squircle-inner bg-surface-sidebar px-2.5 py-1 font-mono text-base font-semibold tracking-widest text-[#97B89A]">
                           {pd.verification_code}
                         </span>
                         <div>
-                          <div className="text-sm font-semibold text-slate-900 dark:text-white">
+                          <div className="text-sm font-semibold text-ink-primary">
                             {pd.device_name}
                           </div>
                           <div className="font-mono text-xs text-slate-500">
@@ -849,9 +849,9 @@ export const SyncNetworkView: React.FC = () => {
               <h3 className="mb-2 text-xs font-semibold text-slate-500">
                 Whitelisted Paired Devices ({mobileSession?.paired_devices.length ?? 0})
               </h3>
-              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                <table className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
-                  <thead className="bg-slate-50 dark:bg-slate-800/60">
+              <div className="overflow-x-auto rounded-xl border border-line-subtle">
+                <table className="min-w-full divide-y divide-slate-200 text-xs divide-line-subtle">
+                  <thead className="bg-surface-sunken">
                     <tr>
                       <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">Device &amp; IP</th>
                       <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">Security State</th>
@@ -860,7 +860,7 @@ export const SyncNetworkView: React.FC = () => {
                       <th className="px-4 py-2.5 text-right font-semibold uppercase text-slate-500">Revoke</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-line-subtle">
                     {!mobileSession || mobileSession.paired_devices.length === 0 ? (
                       <tr>
                         <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
@@ -869,9 +869,9 @@ export const SyncNetworkView: React.FC = () => {
                       </tr>
                     ) : (
                       mobileSession.paired_devices.map((dev) => (
-                        <tr key={dev.device_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                        <tr key={dev.device_id} className="hover:bg-surface-hover">
                           <td className="px-4 py-3">
-                            <div className="font-semibold text-slate-900 dark:text-white">
+                            <div className="font-semibold text-ink-primary">
                               {dev.device_name}
                             </div>
                             <div className="font-mono text-xs text-slate-500">
@@ -934,13 +934,13 @@ export const SyncNetworkView: React.FC = () => {
         <summary>Desktop LAN sync <small>{serverInfo?.running ? "Running" : "Stopped"} · {peers.length} peers</small></summary>
       {/* ===================================================================== */}
       <div className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 border-line-subtle dark:bg-surface-raised">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-mo-navy/10 text-mo-navy dark:bg-mo-gold/20 dark:text-teal-300">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent-text">
               <Laptop className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-ink-primary">
                 Desktop connections
               </h2>
               {isSessionActive && <p className="text-sm">End mobile inventory before changing the listener.</p>}
@@ -994,7 +994,7 @@ export const SyncNetworkView: React.FC = () => {
 
         <div className="space-y-4 p-5">
           {/* Compact LAN Listener Settings */}
-          <div className="grid grid-cols-1 items-end gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/40 md:grid-cols-12">
+          <div className="grid grid-cols-1 items-end gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 border-line-subtle dark:bg-surface-sunken md:grid-cols-12">
             <div className="md:col-span-3">
               <label className="field-label">LAN Mode</label>
               <select
@@ -1052,19 +1052,19 @@ export const SyncNetworkView: React.FC = () => {
           {lastSyncSummary && (
             <div className="grid grid-cols-2 gap-3 rounded-xl border border-emerald-300 bg-emerald-50/70 p-4 text-center dark:border-emerald-800 dark:bg-emerald-950/30 sm:grid-cols-6">
               <div>
-                <div className="text-lg font-semibold text-mo-navy dark:text-white">
+                <div className="text-lg font-semibold text-ink-primary">
                   {lastSyncSummary.peers_succeeded}/{lastSyncSummary.peers_contacted}
                 </div>
                 <div className="text-xs font-semibold text-slate-500">Peers Synced</div>
               </div>
               <div>
-                <div className="text-lg font-semibold text-slate-700 dark:text-slate-400">
+                <div className="text-lg font-semibold text-slate-700 dark:text-ink-muted">
                   {lastSyncSummary.ops_pushed}
                 </div>
                 <div className="text-xs font-semibold text-slate-500">Ops Pushed</div>
               </div>
               <div>
-                <div className="text-lg font-semibold text-slate-700 dark:text-slate-400">
+                <div className="text-lg font-semibold text-slate-700 dark:text-ink-muted">
                   {lastSyncSummary.ops_pulled}
                 </div>
                 <div className="text-xs font-semibold text-slate-500">Ops Pulled</div>
@@ -1082,7 +1082,7 @@ export const SyncNetworkView: React.FC = () => {
                 <div className="text-xs font-semibold text-slate-500">Deduplicated</div>
               </div>
               <div>
-                <div className="text-lg font-semibold text-slate-700 dark:text-slate-400">
+                <div className="text-lg font-semibold text-slate-700 dark:text-ink-muted">
                   {lastSyncSummary.photos_synced}
                 </div>
                 <div className="text-xs font-semibold text-slate-500">Photos Synced</div>
@@ -1091,9 +1091,9 @@ export const SyncNetworkView: React.FC = () => {
           )}
 
           {/* Peers Table */}
-          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-            <table className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
-              <thead className="bg-slate-50 dark:bg-slate-800/60">
+          <div className="overflow-x-auto rounded-xl border border-line-subtle">
+            <table className="min-w-full divide-y divide-slate-200 text-xs divide-line-subtle">
+              <thead className="bg-surface-sunken">
                 <tr>
                   <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">Workstation &amp; Status</th>
                   <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">LAN Address</th>
@@ -1102,7 +1102,7 @@ export const SyncNetworkView: React.FC = () => {
                   <th className="px-4 py-2.5 text-right font-semibold uppercase text-slate-500">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-line-subtle">
                 {peers.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
@@ -1111,7 +1111,7 @@ export const SyncNetworkView: React.FC = () => {
                   </tr>
                 ) : (
                   peers.map((p) => (
-                    <tr key={p.node_id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <tr key={p.node_id} className="hover:bg-surface-hover">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           <span
@@ -1125,8 +1125,8 @@ export const SyncNetworkView: React.FC = () => {
                                 : "bg-slate-400"
                             }`}
                           />
-                          <strong className="text-sm text-slate-900 dark:text-white">{p.name}</strong>
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                          <strong className="text-sm text-ink-primary">{p.name}</strong>
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600 dark:bg-surface-sunken dark:text-ink-secondary">
                             {p.status}
                           </span>
                         </div>
@@ -1134,7 +1134,7 @@ export const SyncNetworkView: React.FC = () => {
                           <div className="mt-0.5 text-xs text-red-600">{p.last_error}</div>
                         )}
                       </td>
-                      <td className="px-4 py-3 font-mono text-slate-700 dark:text-slate-300">
+                      <td className="px-4 py-3 font-mono text-ink-secondary">
                         {p.url}
                       </td>
                       <td className="px-4 py-3 text-slate-500">
@@ -1180,7 +1180,7 @@ export const SyncNetworkView: React.FC = () => {
           {/* Add Peer Manually by IP */}
           <form
             onSubmit={handleAddPeer}
-            className="grid grid-cols-1 items-end gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/40 md:grid-cols-12"
+            className="grid grid-cols-1 items-end gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 border-line-subtle dark:bg-surface-sunken md:grid-cols-12"
           >
             <div className="md:col-span-4">
               <label className="field-label">Manual Peer Workstation Name</label>
@@ -1220,11 +1220,11 @@ export const SyncNetworkView: React.FC = () => {
         <summary>Sync conflicts <small>{conflicts.length} {showResolved ? "total" : "unresolved"}</small></summary>
       {/* ===================================================================== */}
       <div className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-4 border-line-subtle dark:bg-surface-raised">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="h-5 w-5 text-mo-navy dark:text-teal-300" />
+            <ShieldCheck className="h-5 w-5 text-accent-text" />
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-ink-primary">
                 Conflict history ({conflicts.length})
               </h2>
               <p className="text-xs text-slate-500">
@@ -1232,7 +1232,7 @@ export const SyncNetworkView: React.FC = () => {
               </p>
             </div>
           </div>
-          <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink-secondary">
             <input
               type="checkbox"
               checked={showResolved}
@@ -1245,7 +1245,7 @@ export const SyncNetworkView: React.FC = () => {
 
         <div className="p-5">
           {conflicts.length === 0 ? (
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 py-8 text-xs text-slate-500 dark:border-slate-800">
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 py-8 text-xs text-slate-500 border-line-subtle">
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               All clean — zero unresolved sync conflicts or duplicate merges pending review.
             </div>
@@ -1265,12 +1265,12 @@ export const SyncNetworkView: React.FC = () => {
                           <span className="rounded bg-amber-200/80 px-2 py-0.5 font-mono text-xs font-semibold text-amber-950">
                             {c.resolution.replace(/_/g, " ")}
                           </span>
-                          <span className="font-semibold text-slate-900 dark:text-white">
+                          <span className="font-semibold text-ink-primary">
                             {c.entity_type} {c.natural_key ? `(${c.natural_key})` : ""}
                           </span>
                           <span className="text-slate-500">{formatDateTime(c.occurred_at)}</span>
                         </div>
-                        <p className="mt-1 text-slate-700 dark:text-slate-300">{c.summary}</p>
+                        <p className="mt-1 text-ink-secondary">{c.summary}</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <button
@@ -1299,7 +1299,7 @@ export const SyncNetworkView: React.FC = () => {
                           <div className="mb-1 text-xs font-semibold text-slate-500">
                             Local PC Snapshot
                           </div>
-                          <pre className="max-h-56 overflow-auto rounded-lg bg-slate-950 p-2.5 font-mono text-xs text-slate-200">
+                          <pre className="max-h-56 overflow-auto rounded-lg bg-surface-sidebar p-2.5 font-mono text-xs text-slate-200">
                             {c.local_snapshot_json
                               ? JSON.stringify(c.local_snapshot_json, null, 2)
                               : "—"}
@@ -1309,7 +1309,7 @@ export const SyncNetworkView: React.FC = () => {
                           <div className="mb-1 text-xs font-semibold text-slate-500">
                             Remote Peer Snapshot
                           </div>
-                          <pre className="max-h-56 overflow-auto rounded-lg bg-slate-950 p-2.5 font-mono text-xs text-slate-200">
+                          <pre className="max-h-56 overflow-auto rounded-lg bg-surface-sidebar p-2.5 font-mono text-xs text-slate-200">
                             {c.remote_snapshot_json
                               ? JSON.stringify(c.remote_snapshot_json, null, 2)
                               : "—"}

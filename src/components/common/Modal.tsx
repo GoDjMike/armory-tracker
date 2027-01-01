@@ -41,7 +41,8 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-[1px]"
+      className="animate-scrim-in fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[1px]"
+      style={{ backgroundColor: "var(--surface-scrim)" }}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -50,23 +51,24 @@ export const Modal: React.FC<ModalProps> = ({
       aria-label={title}
     >
       <div
-        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900 ${SIZE_CLASSES[size]}`}
+        className={`animate-modal-in squircle-outer flex max-h-[90vh] w-full flex-col overflow-hidden border border-line-strong bg-surface-elevated ${SIZE_CLASSES[size]}`}
+        style={{ boxShadow: "var(--shadow-modal)" }}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900/90">
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+        <div className="flex items-start justify-between gap-4 border-b border-line-subtle bg-surface-raised px-6 py-4">
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold tracking-tight text-ink-primary">{title}</h2>
             {subtitle && (
-              <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-ink-secondary">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="btn-ghost squircle-inner border border-line-subtle p-1.5"
             aria-label="Close dialog"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
@@ -75,7 +77,7 @@ export const Modal: React.FC<ModalProps> = ({
 
         {/* Footer */}
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-3.5 dark:border-slate-800 dark:bg-slate-900/90">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-line-subtle bg-surface-sunken px-6 py-3.5">
             {footer}
           </div>
         )}

@@ -170,16 +170,16 @@ export const SpreadsheetImportPanel: React.FC<SpreadsheetImportPanelProps> = ({
   return (
     <div className="space-y-5">
       {/* File Picker Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-800/50">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-5 border-line-subtle dark:bg-surface-sunken">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-mo-navy/10 text-mo-navy dark:bg-mo-gold/20 dark:text-teal-300">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent-text">
             <FileSpreadsheet className="h-6 w-6" />
           </div>
           <div>
-            <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <div className="text-sm font-semibold text-ink-primary">
               {preview ? preview.file_name : "Choose Your Existing Excel or CSV File"}
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-ink-secondary">
               Supports Excel (.xlsx, .xls, .xlsm) and CSV (.csv). Columns are automatically matched.
             </p>
           </div>
@@ -191,7 +191,7 @@ export const SpreadsheetImportPanel: React.FC<SpreadsheetImportPanelProps> = ({
       </div>
 
       {loadingPreview && (
-        <div className="flex items-center justify-center gap-3 py-8 text-slate-600 dark:text-slate-300">
+        <div className="flex items-center justify-center gap-3 py-8 text-ink-secondary">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span className="text-sm font-medium">Reading spreadsheet sheets and column headers...</span>
         </div>
@@ -207,7 +207,7 @@ export const SpreadsheetImportPanel: React.FC<SpreadsheetImportPanelProps> = ({
       {preview && !loadingPreview && (
         <>
           {/* Sheet, Header Row, Target Site, Preset Controls */}
-          <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900 md:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-4 border-line-subtle dark:bg-surface-raised md:grid-cols-4">
             <div>
               <label className="field-label">Worksheet Tab</label>
               <select
@@ -270,10 +270,10 @@ export const SpreadsheetImportPanel: React.FC<SpreadsheetImportPanelProps> = ({
           </div>
 
           {/* Side-by-Side Field Mapping */}
-          <div className="rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+          <div className="rounded-xl border border-slate-200 bg-white border-line-subtle dark:bg-surface-raised">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 border-line-subtle">
               <div>
-                <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h4 className="text-sm font-semibold text-ink-primary">
                   Match Your Spreadsheet Columns ({preview.total_rows} rows detected)
                 </h4>
                 <p className="text-xs text-slate-500">
@@ -287,7 +287,7 @@ export const SpreadsheetImportPanel: React.FC<SpreadsheetImportPanelProps> = ({
                 </span>
               )}
             </div>
-            <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+            <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto divide-line-subtle">
               {preview.headers.map((header, colIdx) => {
                 const mappedVal = mapping[header] ?? "";
                 const sampleVal = preview.sample_rows[0]?.[colIdx] ?? "";
@@ -297,7 +297,7 @@ export const SpreadsheetImportPanel: React.FC<SpreadsheetImportPanelProps> = ({
                     className="grid grid-cols-1 items-center gap-3 px-4 py-2.5 md:grid-cols-12"
                   >
                     <div className="md:col-span-4">
-                      <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <div className="text-sm font-semibold text-ink-primary">
                         {header || `(Column ${colIdx + 1})`}
                       </div>
                       <div className="truncate text-xs text-slate-500">
@@ -334,26 +334,26 @@ export const SpreadsheetImportPanel: React.FC<SpreadsheetImportPanelProps> = ({
 
           {/* Live Sample Data Preview */}
           {preview.sample_rows.length > 0 && (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-700">
-              <div className="border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
+            <div className="rounded-xl border border-line-subtle">
+              <div className="border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-600 border-line-subtle dark:bg-surface-sunken dark:text-ink-secondary">
                 Live Preview (First {preview.sample_rows.length} Rows)
               </div>
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
-                  <thead className="bg-slate-50 dark:bg-slate-900">
+                <table className="min-w-full divide-y divide-slate-200 text-xs divide-line-subtle">
+                  <thead className="bg-surface-sunken">
                     <tr>
                       {preview.headers.map((h, i) => (
-                        <th key={i} className="whitespace-nowrap px-3 py-2 text-left font-semibold text-slate-700 dark:text-slate-300">
+                        <th key={i} className="whitespace-nowrap px-3 py-2 text-left font-semibold text-ink-secondary">
                           {h}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <tbody className="divide-y divide-line-subtle">
                     {preview.sample_rows.slice(0, 5).map((row, rIdx) => (
                       <tr key={rIdx}>
                         {preview.headers.map((_, cIdx) => (
-                          <td key={cIdx} className="whitespace-nowrap px-3 py-1.5 text-slate-600 dark:text-slate-300">
+                          <td key={cIdx} className="whitespace-nowrap px-3 py-1.5 text-ink-secondary">
                             {row[cIdx] ?? ""}
                           </td>
                         ))}
@@ -366,16 +366,16 @@ export const SpreadsheetImportPanel: React.FC<SpreadsheetImportPanelProps> = ({
           )}
 
           {/* Options + Run */}
-          <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 border-line-subtle dark:bg-surface-sunken md:grid-cols-3">
             <label className="flex cursor-pointer items-start gap-2.5 text-sm">
               <input
                 type="checkbox"
                 checked={deduplicateBySerial}
                 onChange={(e) => setDeduplicateBySerial(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-slate-300 text-mo-navy"
+                className="mt-1 h-4 w-4 rounded border-slate-300 text-accent-text"
               />
               <span>
-                <strong className="block text-slate-900 dark:text-slate-100">Skip Duplicate Serials</strong>
+                <strong className="block text-ink-primary">Skip Duplicate Serials</strong>
                 <span className="text-xs text-slate-500">Prevent importing any firearm already in the database</span>
               </span>
             </label>
@@ -384,11 +384,11 @@ export const SpreadsheetImportPanel: React.FC<SpreadsheetImportPanelProps> = ({
                 type="checkbox"
                 checked={autoAssignBlueprint}
                 onChange={(e) => setAutoAssignBlueprint(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-slate-300 text-mo-navy"
+                className="mt-1 h-4 w-4 rounded border-slate-300 text-accent-text"
               />
               <span>
-                <strong className="flex items-center gap-1 text-slate-900 dark:text-slate-100">
-                  <Sparkles className="h-3.5 w-3.5 text-teal-700 dark:text-teal-300" />
+                <strong className="flex items-center gap-1 text-ink-primary">
+                  <Sparkles className="h-3.5 w-3.5 text-accent-text" />
                   Auto-Assign BOM Blueprints
                 </strong>
                 <span className="text-xs text-slate-500">Automatically build component parts trees (AR-15, Glock, 870, etc.)</span>
@@ -434,27 +434,27 @@ export const SpreadsheetImportPanel: React.FC<SpreadsheetImportPanelProps> = ({
             <h4 className="font-semibold">Spreadsheet Import Complete</h4>
           </div>
           <div className="mt-3 grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-lg bg-white p-2.5 shadow-sm dark:bg-slate-900">
+            <div className="rounded-lg bg-white p-2.5 shadow-sm dark:bg-surface-raised">
               <div className="text-xl font-semibold text-emerald-700 dark:text-emerald-400">
                 {result.imported_count}
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-400">Imported Assets</div>
+              <div className="text-xs text-ink-secondary">Imported Assets</div>
             </div>
-            <div className="rounded-lg bg-white p-2.5 shadow-sm dark:bg-slate-900">
+            <div className="rounded-lg bg-white p-2.5 shadow-sm dark:bg-surface-raised">
               <div className="text-xl font-semibold text-amber-700 dark:text-amber-400">
                 {result.skipped_duplicates}
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-400">Duplicates Skipped</div>
+              <div className="text-xs text-ink-secondary">Duplicates Skipped</div>
             </div>
-            <div className="rounded-lg bg-white p-2.5 shadow-sm dark:bg-slate-900">
+            <div className="rounded-lg bg-white p-2.5 shadow-sm dark:bg-surface-raised">
               <div className="text-xl font-semibold text-red-700 dark:text-red-400">
                 {result.error_rows.length}
               </div>
-              <div className="text-xs text-slate-600 dark:text-slate-400">Row Errors</div>
+              <div className="text-xs text-ink-secondary">Row Errors</div>
             </div>
           </div>
           {result.error_rows.length > 0 && (
-            <div className="mt-3 max-h-32 overflow-y-auto rounded border border-red-200 bg-white p-2 text-xs text-red-700 dark:border-red-900 dark:bg-slate-950 dark:text-red-300">
+            <div className="mt-3 max-h-32 overflow-y-auto rounded border border-red-200 bg-white p-2 text-xs text-red-700 dark:border-red-900 dark:bg-surface-sunken dark:text-red-300">
               {result.error_rows.map((er, i) => (
                 <div key={i}>
                   Row {er.row_number}: {er.reason}

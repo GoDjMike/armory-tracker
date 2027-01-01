@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ChevronDown, Layers, Loader2 } from "lucide-react";
+import { ChevronDown, Layers, Loader2, RotateCcw } from "lucide-react";
 import { useApp } from "../../context/AppContext";
+import { useDraftStorage } from "../../hooks/useDraftStorage";
 import { api, extractErrorMessage, newClientOpId } from "../../lib/api";
 import { ASSET_CATEGORIES, ASSET_CONDITIONS } from "../../lib/format";
 import type {
@@ -94,6 +95,54 @@ export const AssetRegistrationModal: React.FC<AssetRegistrationModalProps> = ({
   const [reasonNotes, setReasonNotes] = useState("");
   const [customFields, setCustomFields] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+
+  const draft = useDraftStorage<{
+    serialNumber: string;
+    category: string;
+    manufacturerId: string | null;
+    manufacturerName: string;
+    model: string;
+    siteId: string;
+    condition: string;
+    nfaRegulated: boolean;
+    nfaTaxStamp: string;
+    notes: string;
+  }>("at_draft_register_asset", open && !isEdit);
+
+  // Auto-save non-empty drafts locally (Postel's Law)
+  useEffect(() => {
+    if (!open || isEdit) return;
+    if (!serialNumber && !model && !manufacturerName && !notes) return;
+    const t = window.setTimeout(() => {
+      draft.saveDraft({
+        serialNumber,
+        category,
+        manufacturerId,
+        manufacturerName,
+        model,
+        siteId,
+        condition,
+        nfaRegulated,
+        nfaTaxStamp,
+        notes,
+      });
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [
+    open,
+    isEdit,
+    serialNumber,
+    category,
+    manufacturerId,
+    manufacturerName,
+    model,
+    siteId,
+    condition,
+    nfaRegulated,
+    nfaTaxStamp,
+    notes,
+    draft.saveDraft,
+  ]);
 
   // Hydrate form when opened
   useEffect(() => {
@@ -378,9 +427,10 @@ export const AssetRegistrationModal: React.FC<AssetRegistrationModalProps> = ({
         });
         addToast(
           "success",
-          "Asset Registered",
+          "Asset registered",
           `${saved.asset_tag} (${saved.serial_number}) added to vault.`
         );
+        draft.clearDraft();
       }
 
       bumpDataRevision();
@@ -412,15 +462,58 @@ export const AssetRegistrationModal: React.FC<AssetRegistrationModalProps> = ({
       open={open}
       onClose={onClose}
       title={isEdit ? `Edit ${editingAsset?.asset_tag}` : "Register asset"}
+      subtitle={
+        isEdit
+          ? "Changes are recorded with a reason in the permanent audit ledger."
+          : "Enter essential identity first. Optional details stay tucked away until needed."
+      }
       size="lg"
       footer={
-        <>
-          <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
-          <button type="submit" form={formId} disabled={busy} className="btn-primary">
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-            {busy ? "Saving…" : isEdit ? "Save changes" : "Register asset"}
-          </button>
-        </>
+        <div className="flex w-full flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-ink-muted">
+            {!isEdit && draft.hasDraft ? (
+              <>
+                <span className="font-mono">
+                  Draft saved{draft.savedAt ? ` · ${draft.savedAt}` : " locally"}
+                </span>
+                {!serialNumber && !model && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const saved = draft.readDraft();
+                      if (!saved) return;
+                      setSerialNumber(saved.serialNumber);
+                      setCategory(saved.category);
+                      setManufacturerId(saved.manufacturerId);
+                      setManufacturerName(saved.manufacturerName);
+                      setModel(saved.model);
+                      if (saved.siteId) setSiteId(saved.siteId);
+                      setCondition(saved.condition);
+                      setNfaRegulated(saved.nfaRegulated);
+                      setNfaTaxStamp(saved.nfaTaxStamp);
+                      setNotes(saved.notes);
+                    }}
+                    className="inline-flex items-center gap-1 font-semibold text-accent-text hover:underline"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    Restore draft
+                  </button>
+                )}
+              </>
+            ) : (
+              <span className="font-mono">Auto-saved locally</span>
+            )}
+          </div>
+          <div className="flex items-center gap-2.5">
+            <button type="button" className="btn-secondary" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" form={formId} disabled={busy} className="btn-primary">
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              {busy ? "Saving…" : isEdit ? "Save changes" : "Register asset"}
+            </button>
+          </div>
+        </div>
       }
     >
       <form id={formId} onSubmit={handleSubmit} className="space-y-4"
@@ -430,32 +523,71 @@ export const AssetRegistrationModal: React.FC<AssetRegistrationModalProps> = ({
         }}>
         {!isEdit && assetPatterns.length > 0 && (
           <div>
-            <button type="button" aria-expanded={patternPickerOpen}
-              onClick={() => setPatternPickerOpen(v => !v)}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-teal-800 hover:underline dark:text-teal-300">
-              <Layers className="h-4 w-4" />
-              {appliedPattern ? `Template applied · ${appliedPattern.name}` : "Fill from a template"}
-              <ChevronDown className={`h-4 w-4 ${patternPickerOpen ? "rotate-180" : ""}`} />
+            <button
+              type="button"
+              aria-expanded={patternPickerOpen}
+              onClick={() => setPatternPickerOpen((v) => !v)}
+              className="squircle-inner flex w-full items-center justify-between gap-2 border border-accent-soft-border bg-accent-soft px-3.5 py-2.5 text-sm font-semibold text-accent-text transition hover:brightness-105 active:scale-[0.99]"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Layers className="h-4 w-4" />
+                {appliedPattern ? `Pattern applied · ${appliedPattern.name}` : "Quick fill from armory pattern"}
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs">
+                {patternPickerOpen ? "Hide" : "Choose pattern"}
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-150 ${
+                    patternPickerOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </span>
             </button>
             {patternPickerOpen && (
-              <div className="mt-3 space-y-2 rounded-lg bg-slate-50 p-3 dark:bg-slate-800">
+              <div className="animate-popover-in squircle-mid mt-2.5 space-y-2 border border-line-subtle bg-surface-sunken p-3">
                 <div className="flex gap-2">
-                  <input autoFocus className="input-field" aria-label="Search templates"
-                    placeholder="Search by make or model" data-scanner-input="true"
-                    onKeyDown={e => { if (e.key === "Enter") e.preventDefault(); }}
-                    value={patternSearch} onChange={e => setPatternSearch(e.target.value)} />
-                  <select className="input-field w-40" aria-label="Template category"
-                    value={patternCategory} onChange={e => setPatternCategory(e.target.value)}>
-                    {PATTERN_CATEGORY_PILLS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
+                  <input
+                    autoFocus
+                    className="input-field"
+                    aria-label="Search templates"
+                    placeholder="Search by make or model"
+                    data-scanner-input="true"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") e.preventDefault();
+                    }}
+                    value={patternSearch}
+                    onChange={(e) => setPatternSearch(e.target.value)}
+                  />
+                  <select
+                    className="input-field w-40"
+                    aria-label="Template category"
+                    value={patternCategory}
+                    onChange={(e) => setPatternCategory(e.target.value)}
+                  >
+                    {PATTERN_CATEGORY_PILLS.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <div className="max-h-40 overflow-y-auto">
-                  {!filteredPatterns.length && <p className="p-2 text-sm">No matching templates.</p>}
-                  {filteredPatterns.map(p => (
-                    <button key={p.id} type="button" onClick={() => handleApplyPattern(p)}
-                      className="flex w-full justify-between gap-2 rounded px-2 py-2 text-left text-sm hover:bg-slate-200 dark:hover:bg-slate-700">
-                      <span>{p.name}{p.nfa_regulated && " · NFA"}</span>
-                      <span className="text-slate-600 dark:text-slate-300">{p.caliber_name || p.category}</span>
+                  {!filteredPatterns.length && (
+                    <p className="p-2 text-xs text-ink-muted">No matching patterns.</p>
+                  )}
+                  {filteredPatterns.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => handleApplyPattern(p)}
+                      className="squircle-inner flex w-full justify-between gap-2 px-2.5 py-2 text-left text-sm text-ink-primary transition-colors hover:bg-surface-hover"
+                    >
+                      <span>
+                        {p.name}
+                        {p.nfa_regulated && " · NFA"}
+                      </span>
+                      <span className="text-xs text-ink-secondary">
+                        {p.caliber_name || p.category}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -524,7 +656,7 @@ export const AssetRegistrationModal: React.FC<AssetRegistrationModalProps> = ({
             </label>
           )}
         </div>
-        <div className="divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+        <div className="divide-y divide-line-subtle border-y border-line-subtle">
           <details className="disclosure">
             <summary>Tag, barcode and location
               {!isEdit && !assetTag && !barcodeValue && <small>Automatic tag and barcode</small>}

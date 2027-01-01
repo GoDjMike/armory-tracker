@@ -88,7 +88,7 @@ export const BarcodePrintModal: React.FC<BarcodePrintModalProps> = ({
     >
       {loading && (
         <div className="flex flex-col items-center justify-center py-12 text-slate-500">
-          <Loader2 className="h-8 w-8 animate-spin text-mo-navy dark:text-teal-300" />
+          <Loader2 className="h-8 w-8 animate-spin text-accent-text" />
           <p className="mt-3 text-sm font-medium">Generating crisp barcode & QR labels...</p>
         </div>
       )}

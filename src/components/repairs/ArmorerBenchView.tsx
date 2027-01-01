@@ -179,10 +179,10 @@ export const ArmorerBenchView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-mo-navy dark:text-white">
+          <h1 className="text-2xl font-semibold text-ink-primary">
             Armorer Repair Bench &amp; BOM Operations
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-ink-secondary">
             Inspect subsystem Bills of Materials, swap worn wear-parts, or run fleet-wide bulk upgrades in one operation.
           </p>
         </div>
@@ -207,7 +207,7 @@ export const ArmorerBenchView: React.FC = () => {
       <div className="card p-5">
         <div className="mb-3 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold text-ink-primary">
               Firearms Flagged for Armorer Bench ({benchAssets.length})
             </h2>
             <p className="text-xs text-slate-500">
@@ -217,7 +217,7 @@ export const ArmorerBenchView: React.FC = () => {
         </div>
 
         {benchAssets.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500 dark:border-slate-800">
+          <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500 border-line-subtle">
             All firearms are currently serviceable. You can also open any asset from Inventory to inspect its BOM tree.
           </div>
         ) : (
@@ -229,13 +229,13 @@ export const ArmorerBenchView: React.FC = () => {
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-xs font-semibold text-mo-navy dark:text-teal-300">
+                    <span className="font-mono text-xs font-semibold text-accent-text">
                       {a.asset_tag}
                     </span>
                     <StatusBadge status={a.status} />
                     <ConditionBadge condition={a.condition} />
                   </div>
-                  <div className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+                  <div className="mt-1.5 text-sm font-semibold text-ink-primary">
                     {a.manufacturer_name} {a.model}
                   </div>
                   <div className="text-xs text-slate-500">
@@ -259,8 +259,8 @@ export const ArmorerBenchView: React.FC = () => {
 
       {/* Repair Work Orders History Table */}
       <div className="card overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3.5 border-line-subtle dark:bg-surface-raised">
+          <h3 className="text-sm font-semibold text-ink-primary">
             Completed &amp; Active Repair Work Orders ({filteredWorkOrders.length})
           </h3>
           <div className="relative w-72">
@@ -276,8 +276,8 @@ export const ArmorerBenchView: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
-            <thead className="bg-slate-50 dark:bg-slate-800/50">
+          <table className="min-w-full divide-y divide-slate-200 text-xs divide-line-subtle">
+            <thead className="bg-surface-sunken">
               <tr>
                 <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">WO # / Date</th>
                 <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">Asset</th>
@@ -286,7 +286,7 @@ export const ArmorerBenchView: React.FC = () => {
                 <th className="px-4 py-2.5 text-right font-semibold uppercase text-slate-500">BOM</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-line-subtle">
               {loading ? (
                 <tr>
                   <td colSpan={5} className="py-10 text-center text-slate-500">
@@ -301,9 +301,9 @@ export const ArmorerBenchView: React.FC = () => {
                 </tr>
               ) : (
                 filteredWorkOrders.map((wo) => (
-                  <tr key={wo.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <tr key={wo.id} className="hover:bg-surface-hover">
                     <td className="whitespace-nowrap px-4 py-3">
-                      <div className="font-mono font-semibold text-mo-navy dark:text-teal-300">
+                      <div className="font-mono font-semibold text-accent-text">
                         {wo.work_order_number}
                       </div>
                       <div className="text-xs text-slate-500">
@@ -319,7 +319,7 @@ export const ArmorerBenchView: React.FC = () => {
                     <td className="max-w-md px-4 py-3">
                       <div className="flex items-center gap-1.5">
                         <StatusBadge status={wo.status} />
-                        <span className="font-semibold text-slate-900 dark:text-white">
+                        <span className="font-semibold text-ink-primary">
                           {wo.summary}
                         </span>
                       </div>
@@ -328,7 +328,7 @@ export const ArmorerBenchView: React.FC = () => {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-slate-800 dark:text-slate-200">
+                      <div className="font-semibold text-ink-primary">
                         {wo.armorer_name}
                       </div>
                       <div className="text-xs text-slate-500">
@@ -364,7 +364,7 @@ export const ArmorerBenchView: React.FC = () => {
       >
         <form onSubmit={handleRunBulk} className="space-y-5">
           {/* Step 1: Select Firearms */}
-          <div className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+          <div className="rounded-xl border border-slate-200 p-4 border-line-subtle">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <div className="text-sm font-semibold">
                 1. Target Assets ({bulkAssetIds.length} Selected)
@@ -385,8 +385,8 @@ export const ArmorerBenchView: React.FC = () => {
                     key={a.id}
                     className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-2 text-xs ${
                       checked
-                        ? "border-mo-navy bg-mo-navy/5 font-semibold dark:border-mo-gold dark:bg-mo-gold/10"
-                        : "border-slate-200 dark:border-slate-800"
+                        ? "border-accent-bar bg-accent-soft font-semibold border-accent-soft-border bg-accent-soft"
+                        : "border-line-subtle"
                     }`}
                   >
                     <input
@@ -452,7 +452,7 @@ export const ArmorerBenchView: React.FC = () => {
           </div>
 
           {["replace", "upgrade"].includes(componentAction) && (
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/40 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 border-line-subtle dark:bg-surface-sunken md:grid-cols-4">
               <div>
                 <label className="field-label">New Part Manufacturer</label>
                 <input
@@ -549,7 +549,7 @@ export const ArmorerBenchView: React.FC = () => {
           </label>
 
           </>}
-          <div className="flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+          <div className="flex justify-end gap-3 border-t border-slate-200 pt-4 border-line-subtle">
             <button type="button" className="btn-secondary" onClick={() => setBulkOpen(false)}>
               Cancel
             </button>

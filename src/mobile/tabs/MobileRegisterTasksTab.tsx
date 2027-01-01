@@ -200,7 +200,7 @@ export const MobileRegisterTasksTab: React.FC<MobileRegisterTasksTabProps> = ({
           type="button"
           onClick={() => setSubTab("register")}
           className={`flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-extrabold transition ${
-            subTab === "register" ? "bg-mo-navy text-white shadow" : "text-slate-700"
+            subTab === "register" ? "bg-surface-sidebar text-white shadow" : "text-slate-700"
           }`}
         >
           <Plus className="h-4 w-4" />
@@ -210,7 +210,7 @@ export const MobileRegisterTasksTab: React.FC<MobileRegisterTasksTabProps> = ({
           type="button"
           onClick={() => setSubTab("tasks")}
           className={`flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-extrabold transition ${
-            subTab === "tasks" ? "bg-mo-navy text-white shadow" : "text-slate-700"
+            subTab === "tasks" ? "bg-surface-sidebar text-white shadow" : "text-slate-700"
           }`}
         >
           <CalendarClock className="h-4 w-4" />
@@ -221,9 +221,9 @@ export const MobileRegisterTasksTab: React.FC<MobileRegisterTasksTabProps> = ({
       {subTab === "register" ? (
         <div className="space-y-4">
           {/* 120+ Pattern Quick-Picker */}
-          <div className="card space-y-2.5 border-mo-gold/60 bg-mo-gold-pale/50 p-4">
-            <div className="flex items-center gap-2 text-xs font-extrabold text-mo-navy">
-              <Sparkles className="h-4 w-4 text-mo-gold" />
+          <div className="card space-y-2.5 border-accent-soft-border bg-accent-soft p-4">
+            <div className="flex items-center gap-2 text-xs font-extrabold text-accent-text">
+              <Sparkles className="h-4 w-4 text-accent-text" />
               1. Pick from {patterns.length}+ Pre-Populated Patterns
             </div>
 
@@ -235,7 +235,7 @@ export const MobileRegisterTasksTab: React.FC<MobileRegisterTasksTabProps> = ({
                   onClick={() => setPatCat(p.id)}
                   className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
                     patCat === p.id
-                      ? "bg-mo-navy text-white"
+                      ? "bg-surface-sidebar text-white"
                       : "bg-white text-slate-700"
                   }`}
                 >
@@ -263,7 +263,7 @@ export const MobileRegisterTasksTab: React.FC<MobileRegisterTasksTabProps> = ({
                   onClick={() => applyPattern(p)}
                   className={`rounded-lg border p-2.5 text-left text-xs ${
                     appliedPat?.id === p.id
-                      ? "border-mo-navy bg-mo-navy text-white"
+                      ? "border-accent-bar bg-surface-sidebar text-white"
                       : "border-slate-200 bg-white text-slate-900"
                   }`}
                 >
@@ -279,7 +279,7 @@ export const MobileRegisterTasksTab: React.FC<MobileRegisterTasksTabProps> = ({
 
           {/* Scan Serial + Save Form */}
           <form onSubmit={handleRegisterSubmit} className="card space-y-3.5 p-4">
-            <div className="text-xs font-extrabold uppercase tracking-wide text-mo-navy">
+            <div className="text-xs font-extrabold uppercase tracking-wide text-accent-text">
               2. Scan Serial Number &amp; Confirm Details
             </div>
 
@@ -438,7 +438,7 @@ export const MobileRegisterTasksTab: React.FC<MobileRegisterTasksTabProps> = ({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-extrabold text-mo-navy">
+                          <span className="font-mono text-xs font-extrabold text-accent-text">
                             {tk.asset_tag}
                           </span>
                           <StatusBadge status={tk.status} />

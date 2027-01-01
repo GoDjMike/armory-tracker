@@ -114,8 +114,8 @@ export const MobileAuditTab: React.FC<MobileAuditTabProps> = ({
     <div className="space-y-4">
       <div className="card space-y-3 p-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-mo-navy">
-            <ClipboardList className="h-4 w-4 text-mo-gold" />
+          <h2 className="flex items-center gap-2 text-sm font-extrabold text-accent-text">
+            <ClipboardList className="h-4 w-4 text-accent-text" />
             Vault Rack Spot-Check Audit
           </h2>
           {verifiedIds.size > 0 && (
@@ -154,23 +154,23 @@ export const MobileAuditTab: React.FC<MobileAuditTabProps> = ({
         </div>
 
         {/* Live Progress Bar */}
-        <div className="space-y-1.5 rounded-xl bg-slate-50 p-3">
-          <div className="flex items-center justify-between text-xs font-bold">
+        <div className="squircle-mid space-y-1.5 border border-line-subtle bg-surface-sunken p-3">
+          <div className="flex items-center justify-between text-xs font-semibold">
             <span>
-              Verified: <strong className="text-emerald-700">{verifiedIds.size}</strong> /{" "}
-              {expectedAtSite.length}
+              Verified: <strong className="font-mono text-accent-text">{verifiedIds.size}</strong> /{" "}
+              <span className="font-mono">{expectedAtSite.length}</span>
             </span>
-            <span>{progressPct}% Complete</span>
+            <span className="font-mono tabular-nums">{progressPct}% Complete</span>
           </div>
-          <div className="h-3 w-full overflow-hidden rounded-full bg-slate-200">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-line-subtle">
             <div
-              className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+              className="h-full rounded-full bg-accent-bar transition-all duration-200 ease-out-expo"
               style={{ width: `${progressPct}%` }}
             />
           </div>
-          <div className="flex justify-between text-[11px] font-semibold text-slate-500">
+          <div className="flex justify-between text-[11px] font-medium text-ink-secondary">
             <span>Remaining on Rack: {remaining.length}</span>
-            <span className={outOfPlaceItems.length > 0 ? "text-amber-700" : ""}>
+            <span className={outOfPlaceItems.length > 0 ? "text-signal-warn-text" : ""}>
               Out-of-Place: {outOfPlaceItems.length}
             </span>
           </div>
@@ -240,7 +240,7 @@ export const MobileAuditTab: React.FC<MobileAuditTabProps> = ({
                 className="flex items-center justify-between gap-2 py-2.5 text-xs"
               >
                 <div className="min-w-0">
-                  <div className="font-mono font-extrabold text-mo-navy">{a.asset_tag}</div>
+                  <div className="font-mono font-extrabold text-accent-text">{a.asset_tag}</div>
                   <div className="truncate font-semibold text-slate-800">
                     {a.manufacturer_name} {a.model}
                   </div>

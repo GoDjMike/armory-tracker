@@ -178,10 +178,10 @@ export const MaintenanceView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-mo-navy dark:text-white">
+          <h1 className="text-2xl font-semibold text-ink-primary">
             Rule-Based Maintenance &amp; Notification Inbox
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-ink-secondary">
             Schedule inspections &amp; cleaning using visual multi-property rules (e.g. "All rifles &gt; 9&quot; across Sites A &amp; B") with Windows 11 desktop alerts.
           </p>
         </div>
@@ -211,7 +211,7 @@ export const MaintenanceView: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-subtle">
         <div className="flex gap-1">
           {[
             { id: "tasks" as const, label: `Maintenance Tasks (${tasks.length})` },
@@ -227,8 +227,8 @@ export const MaintenanceView: React.FC = () => {
               onClick={() => setTab(t.id)}
               className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
                 tab === t.id
-                  ? "border-mo-navy text-mo-navy dark:border-mo-gold dark:text-teal-300"
-                  : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                  ? "border-accent-bar text-accent-text"
+                  : "border-transparent text-slate-500 hover:text-slate-800 dark:text-ink-muted"
               }`}
             >
               {t.label}
@@ -259,8 +259,8 @@ export const MaintenanceView: React.FC = () => {
       {tab === "tasks" && (
         <div className="card overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
-              <thead className="bg-slate-50 dark:bg-slate-800/50">
+            <table className="min-w-full divide-y divide-slate-200 text-xs divide-line-subtle">
+              <thead className="bg-surface-sunken">
                 <tr>
                   <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">Status &amp; Due</th>
                   <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">Asset</th>
@@ -269,7 +269,7 @@ export const MaintenanceView: React.FC = () => {
                   <th className="px-4 py-2.5 text-right font-semibold uppercase text-slate-500">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-line-subtle">
                 {loading ? (
                   <tr>
                     <td colSpan={5} className="py-10 text-center text-slate-500">
@@ -284,10 +284,10 @@ export const MaintenanceView: React.FC = () => {
                   </tr>
                 ) : (
                   tasks.map((tk) => (
-                    <tr key={tk.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                    <tr key={tk.id} className="hover:bg-surface-hover">
                       <td className="whitespace-nowrap px-4 py-3">
                         <StatusBadge status={tk.status} />
-                        <div className="mt-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                        <div className="mt-1 text-xs font-semibold text-ink-secondary">
                           Due: {formatDate(tk.due_at)}
                         </div>
                       </td>
@@ -295,7 +295,7 @@ export const MaintenanceView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openAssetDrawer(tk.asset_id, "bom")}
-                          className="font-mono font-semibold text-mo-navy hover:underline dark:text-teal-300"
+                          className="font-mono font-semibold text-accent-text hover:underline text-accent-text"
                         >
                           {tk.asset_tag}
                         </button>
@@ -304,10 +304,10 @@ export const MaintenanceView: React.FC = () => {
                         </div>
                       </td>
                       <td className="max-w-md px-4 py-3">
-                        <div className="font-semibold text-slate-900 dark:text-white">
+                        <div className="font-semibold text-ink-primary">
                           {tk.schedule_name}
                         </div>
-                        <div className="text-xs text-slate-600 dark:text-slate-300">
+                        <div className="text-xs text-ink-secondary">
                           {tk.task_instructions}
                         </div>
                         {tk.completion_notes && (
@@ -316,7 +316,7 @@ export const MaintenanceView: React.FC = () => {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-200">
+                      <td className="px-4 py-3 font-semibold text-ink-primary">
                         {tk.assigned_user_name}
                       </td>
                       <td className="px-4 py-3 text-right">
@@ -360,8 +360,8 @@ export const MaintenanceView: React.FC = () => {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <CalendarClock className="h-4 w-4 text-mo-navy dark:text-teal-300" />
-                      <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                      <CalendarClock className="h-4 w-4 text-accent-text" />
+                      <h3 className="text-base font-semibold text-ink-primary">
                         {sc.name}
                       </h3>
                     </div>
@@ -369,7 +369,7 @@ export const MaintenanceView: React.FC = () => {
                       <p className="mt-1 text-xs text-slate-500">{sc.description}</p>
                     )}
                   </div>
-                  <span className="rounded-full bg-mo-navy/10 px-2.5 py-0.5 text-xs font-semibold text-mo-navy dark:bg-mo-gold/20 dark:text-teal-300">
+                  <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-text bg-accent-soft text-accent-text">
                     {sc.trigger_type === "calendar"
                       ? `Every ${sc.interval_days} days`
                       : sc.trigger_type === "round_count"
@@ -377,7 +377,7 @@ export const MaintenanceView: React.FC = () => {
                       : sc.trigger_type.replace("_", " ")}
                   </span>
                 </div>
-                <p className="mt-3 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-700 dark:bg-slate-800/50 dark:text-slate-300">
+                <p className="mt-3 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-700 dark:bg-surface-sunken dark:text-ink-secondary">
                   {sc.task_instructions}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -420,7 +420,7 @@ export const MaintenanceView: React.FC = () => {
               <div
                 key={n.id}
                 className={`card flex items-start justify-between gap-4 p-4 ${
-                  n.read ? "opacity-65" : "border-l-4 border-l-mo-gold"
+                  n.read ? "opacity-65" : "border-l-4 border-l-accent-bar"
                 }`}
               >
                 <div>
@@ -438,10 +438,10 @@ export const MaintenanceView: React.FC = () => {
                     </span>
                     <span className="text-xs text-slate-400">{formatDateTime(n.created_at)}</span>
                   </div>
-                  <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
+                  <div className="mt-1 text-sm font-semibold text-ink-primary">
                     {n.title}
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">{n.message}</p>
+                  <p className="mt-0.5 text-xs text-ink-secondary">{n.message}</p>
                 </div>
                 {!n.read && (
                   <button
@@ -592,7 +592,7 @@ export const MaintenanceView: React.FC = () => {
             />
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+          <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 border-line-subtle">
             <button type="button" className="btn-secondary" onClick={() => setCreateOpen(false)}>
               Cancel
             </button>
@@ -613,7 +613,7 @@ export const MaintenanceView: React.FC = () => {
         size="sm"
       >
         <form onSubmit={handleCompleteTask} className="space-y-4">
-          <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600 dark:bg-surface-sunken dark:text-ink-secondary">
             {completingTask?.task_instructions}
           </p>
           <div>
