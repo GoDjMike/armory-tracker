@@ -1,0 +1,10 @@
+{$ARMORY_RELAY_HOST} {
+	@mobile path /tunnel/register /s/*
+	handle @mobile {
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:8790
+	}
+	handle {
+		respond 404
+	}
+}

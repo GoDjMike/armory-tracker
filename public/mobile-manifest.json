@@ -1,0 +1,19 @@
+{
+  "name": "Armory Tracker Mobile",
+  "short_name": "Armory Tracker",
+  "description": "Offline-first armory vault scanning, check-in/out, photo capture, and spot-check companion for iPad, iPhone, and Android over local agency Wi-Fi.",
+  "start_url": "/mobile",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0F2942",
+  "theme_color": "#0F2942",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%230F2942'/%3E%3Cpath d='M96 30L152 54V98C152 132 128 158 96 168C64 158 40 132 40 98V54L96 30Z' fill='%23C89B3C'/%3E%3Cpath d='M96 48L136 65V98C136 123 118 143 96 151C74 143 56 123 56 98V65L96 48Z' fill='%230F2942'/%3E%3Cpath d='M84 106L72 94L64 102L84 122L128 78L120 70L84 106Z' fill='%23FFFFFF'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

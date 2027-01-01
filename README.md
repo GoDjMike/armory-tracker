@@ -1,0 +1,55 @@
+# Armory Tracker
+
+Armory Tracker is a Windows 10/11 desktop app for tracking equipment, custody and maintenance across storage sites. It stores records in a local SQLite database. Phone and tablet users can scan a session QR code and work in their browser.
+
+**Source preview for evaluation with test data.** There is no signed download yet. Verified builds will appear in [GitHub Releases](https://github.com/GoDjMike/armory-tracker/releases).
+
+## What you can do
+
+- Register assets individually or import a spreadsheet. Print barcode labels and find items by tag or serial number.
+- Record checkouts, transfers, repairs and maintenance. Review the audit trail and export reports.
+- Start a temporary mobile session, compare pairing codes and approve the device on the desktop. Check pending changes before ending the session.
+
+## Try it on Windows
+
+Install [Tauri's Windows prerequisites](https://v2.tauri.app/start/prerequisites/) including Microsoft C++ build tools, the Windows SDK, WebView2 and stable Rust with the MSVC toolchain. Use Node.js 22 or newer with npm.
+
+```powershell
+npm ci
+npm run build
+npm run tauri -- dev
+```
+
+The initial build creates the mobile files the Rust backend embeds. Repeat it after changing the mobile client. On first run, create a local administrator and start with an empty vault or load the optional fictional training dataset. The sample records are illustrative. Use your organization's approved procedures and service documentation.
+
+Existing installations retain the original database location at `%LOCALAPPDATA%\missouri\ArmoryAssetTracker\data`. Development and installed builds can open the same data. Use a separate Windows account for testing and back up the data directory with the application closed before upgrading.
+
+## Connect a tablet
+
+Open **Mobile & sync → Start session**. The QR code opens the mobile page in the tablet browser. A live camera needs a trusted HTTPS page and camera permission. Where the page is reachable over trusted LAN HTTP, try a barcode photo, an external scanner or manual input.
+
+For guest Wi-Fi or workstations that block inbound connections, an administrator can [deploy the optional HTTPS relay](docs/MOBILE.md#stable-relay-deployment) once per site. Both devices connect outward. No separate mobile app or project-operated service is required. The desktop stays open during inventory.
+
+Keep the desktop sync hub on a protected network. Never publish it to the internet. Treat pairing links, session screenshots, backups and browser data as sensitive. Please use synthetic examples in issues and pull requests.
+
+## Build and test
+
+```powershell
+npm run build
+cargo test --manifest-path src-tauri/Cargo.toml --locked
+npm run build:windows
+```
+
+The local unsigned installer is under `src-tauri/target/release/bundle/nsis/`. For browser checks, install Chrome or set `CHROME_PATH` to a Chromium executable and run these commands from the project root.
+
+```powershell
+cargo test --manifest-path src-tauri/Cargo.toml --lib browser_reads_printed_labels -- --ignored
+node tests/peer-browser.mjs
+node tests/peer-browser.mjs --qr
+```
+
+See [pairing and troubleshooting](docs/MOBILE.md) and [signing a Windows release](docs/RELEASING.md).
+
+## License
+
+[Apache License 2.0](LICENSE).
