@@ -2,7 +2,9 @@
 
 Armory Tracker is a Windows 10/11 desktop app for tracking equipment, custody and maintenance across storage sites. It stores records in a local SQLite database. Phone and tablet users can scan a session QR code and work in their browser.
 
-**Source preview for evaluation with test data.** Publicly trusted installers will appear in [GitHub Releases](https://github.com/GoDjMike/armory-tracker/releases). Self-signed builds from GitHub Actions are for testing only.
+**Windows x64 preview** · [Download from GitHub Releases](https://github.com/GoDjMike/armory-tracker/releases)
+
+This self-signed preview is for evaluation with fictional data on an isolated test PC. Windows does not trust the test publisher by default. Review the release notes and check the installer’s SHA-256 checksum before testing. Do not install a test root certificate or disable Windows security.
 
 [![Armory Tracker overview showing 84 assets across six sites, an overdue return, low stock and a temporary transfer](docs/screenshots/overview.png)](docs/screenshots/overview.png)
 

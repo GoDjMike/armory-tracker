@@ -48,9 +48,13 @@ $timestamp = Read-Host 'Provider RFC 3161 URL'
 
 The script checks the local tag, builds in a fresh target directory and verifies the publisher, timestamp and Authenticode status of the desktop, relay and NSIS installer. It stages only verified files and SHA-256 checksums under `artifacts/v<version>/`. It never uploads files. The application signature does not issue an HTTPS certificate for mobile sessions.
 
+## Publish a test preview
+
+When explicitly releasing a self-signed preview, use a separate prerelease tag on the verified run's exact commit. Upload only the verified installer and its SHA-256 checksum. Mark the release as a **prerelease**, label the test signature in the title and file name, and include the run link, certificate expiration, known issues and Windows trust limitations. Never distribute the test certificate as a trust root. Use a publicly trusted signer for stable releases.
+
 ## Draft and review a publicly trusted release
 
-For a SignPath build, tag the exact reviewed commit shown in the successful run. Check out that tag, extract the final verified files into `artifacts/v<version>/` and compare their hashes to the run summary. For a local build, use the files staged by the script above. Keep self-signed builds out of public releases.
+For a SignPath build, tag the exact reviewed commit shown in the successful run. Check out that tag, extract the final verified files into `artifacts/v<version>/` and compare their hashes to the run summary. For a local build, use the files staged by the script above.
 
 Test the staged installer on clean Windows 10 and 11 systems. Check first launch, upgrades with a copy of test data, QR pairing, permissions, barcode capture, queue sync and uninstall. Confirm the installed desktop and relay signatures. Keep private databases and screenshots out of the release.
 
