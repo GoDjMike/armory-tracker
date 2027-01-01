@@ -234,10 +234,10 @@ export const ReportsView: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-mo-navy dark:text-white">
+          <h1 className="text-2xl font-semibold text-ink-primary">
             Custom Reporting Studio
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-ink-secondary">
             Build state-audit-ready Excel, CSV, PDF, and JSON reports with custom columns, rule filters, and official signature blocks.
           </p>
         </div>
@@ -256,8 +256,8 @@ export const ReportsView: React.FC = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Saved Templates */}
         <div className="card p-4 lg:col-span-3">
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
-            <Bookmark className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-primary">
+            <Bookmark className="h-4 w-4 text-accent-text" />
             Saved Templates ({templates.length})
           </h2>
           {templates.length === 0 ? (
@@ -271,9 +271,9 @@ export const ReportsView: React.FC = () => {
                   key={tpl.id ?? i}
                   type="button"
                   onClick={() => applyTemplate(tpl)}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-left text-xs transition hover:border-mo-navy dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-mo-gold"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 p-3 text-left text-xs transition hover:border-accent-bar border-line-subtle dark:bg-surface-sunken dark:hover:border-accent-soft-border"
                 >
-                  <div className="font-semibold text-slate-900 dark:text-white">{tpl.name}</div>
+                  <div className="font-semibold text-ink-primary">{tpl.name}</div>
                   <div className="mt-0.5 text-xs uppercase text-slate-500">
                     {tpl.domain} • {tpl.columns.length} columns
                   </div>
@@ -324,14 +324,14 @@ export const ReportsView: React.FC = () => {
             </div>
           </div>
 
-          <details className="disclosure border-y border-slate-200 dark:border-slate-700">
+          <details className="disclosure border-y border-line-subtle">
             <summary>Report columns <small>{columns.length} of {availableCols.length} selected</small></summary>
             <div className="mb-2 flex justify-end">
               <div className="flex gap-2 text-xs">
                 <button
                   type="button"
                   onClick={() => setColumns(availableCols.map((c) => c.key))}
-                  className="font-semibold text-mo-navy hover:underline dark:text-teal-300"
+                  className="font-semibold text-accent-text hover:underline text-accent-text"
                 >
                   Select All
                 </button>
@@ -344,13 +344,13 @@ export const ReportsView: React.FC = () => {
                 </button>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40 sm:grid-cols-3 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 border-line-subtle dark:bg-surface-sunken sm:grid-cols-3 md:grid-cols-4">
               {availableCols.map((col) => {
                 const checked = columns.includes(col.key);
                 return (
                   <label
                     key={col.key}
-                    className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs font-semibold hover:bg-white dark:hover:bg-slate-800"
+                    className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-xs font-semibold hover:bg-white hover:bg-surface-hover"
                   >
                     <input
                       type="checkbox"
@@ -367,15 +367,15 @@ export const ReportsView: React.FC = () => {
 
           {/* Optional Rule Filter for Assets */}
           {domain === "assets" && (
-            <div className="space-y-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+            <div className="space-y-3 rounded-xl border border-slate-200 p-4 border-line-subtle">
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-ink-primary">
                 <input
                   type="checkbox"
                   checked={useRules}
                   onChange={(e) => setUseRules(e.target.checked)}
                   className="h-4 w-4 rounded"
                 />
-                <SlidersHorizontal className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+                <SlidersHorizontal className="h-4 w-4 text-accent-text" />
                 Filter assets by rule
               </label>
               {useRules && (
@@ -438,7 +438,7 @@ export const ReportsView: React.FC = () => {
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-semibold dark:border-slate-800 dark:bg-slate-800/40">
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-semibold border-line-subtle dark:bg-surface-sunken">
             <input
               type="checkbox"
               checked={includeSigBlock}
@@ -451,7 +451,7 @@ export const ReportsView: React.FC = () => {
           </details>
 
           {/* Export Buttons */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 border-line-subtle">
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <FileBarChart2 className="h-4 w-4" />
               Export runs locally and saves directly to your chosen folder.

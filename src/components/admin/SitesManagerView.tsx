@@ -178,10 +178,10 @@ export const SitesManagerView: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-mo-navy dark:text-white">
+          <h1 className="text-2xl font-semibold text-ink-primary">
             Storage Sites, Vault Locations &amp; Groups
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-ink-secondary">
             Configure multiple armories, nested Vault → Safe → Rack → Bin trees, site custom fields, and Smart Groups.
           </p>
         </div>
@@ -192,7 +192,7 @@ export const SitesManagerView: React.FC = () => {
             onClick={() => setGroupModalOpen(true)}
             className="btn-secondary"
           >
-            <Sparkles className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+            <Sparkles className="h-4 w-4 text-accent-text" />
             New Smart Group
           </button>
           <button
@@ -219,21 +219,21 @@ export const SitesManagerView: React.FC = () => {
                 onClick={() => setActiveSiteId(s.id)}
                 className={`card w-full p-4 text-left transition ${
                   selected
-                    ? "border-2 border-mo-navy bg-mo-navy/5 dark:border-mo-gold dark:bg-mo-gold/10"
+                    ? "border-2 border-accent-bar bg-accent-soft"
                     : "hover:border-slate-300 dark:hover:border-slate-700"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-mo-navy px-2 py-0.5 font-mono text-xs font-semibold text-white dark:bg-mo-gold dark:text-slate-950">
+                      <span className="rounded bg-accent-soft border border-accent-soft-border px-2 py-0.5 font-mono text-xs font-semibold text-accent-text">
                         {s.code}
                       </span>
                       <span className="font-mono text-xs text-slate-500">
                         Prefix: {s.tag_prefix}
                       </span>
                     </div>
-                    <h3 className="mt-1.5 text-base font-semibold text-slate-900 dark:text-white">
+                    <h3 className="mt-1.5 text-base font-semibold text-ink-primary">
                       {s.name}
                     </h3>
                     {s.address && (
@@ -244,7 +244,7 @@ export const SitesManagerView: React.FC = () => {
                     )}
                   </div>
                   <div className="text-right">
-                    <div className="text-xl font-semibold text-mo-navy dark:text-teal-300">
+                    <div className="text-xl font-semibold text-accent-text">
                       {s.asset_count}
                     </div>
                     <div className="text-xs font-semibold text-slate-400">Assets</div>
@@ -261,8 +261,8 @@ export const SitesManagerView: React.FC = () => {
             <div className="card p-5">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
-                    <Layers className="h-4 w-4 text-mo-navy dark:text-teal-300" />
+                  <h2 className="flex items-center gap-2 text-base font-semibold text-ink-primary">
+                    <Layers className="h-4 w-4 text-accent-text" />
                     Vault / Safe / Rack Locations — {activeSite.name}
                   </h2>
                   <p className="text-xs text-slate-500">
@@ -284,7 +284,7 @@ export const SitesManagerView: React.FC = () => {
                   <Loader2 className="mx-auto h-5 w-5 animate-spin" />
                 </div>
               ) : locations.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500 dark:border-slate-800">
+                <div className="rounded-lg border border-dashed border-slate-200 p-6 text-center text-xs text-slate-500 border-line-subtle">
                   No nested locations yet. Click "Add Vault / Rack / Bin" to map your armory cages and gun racks.
                 </div>
               ) : (
@@ -294,13 +294,13 @@ export const SitesManagerView: React.FC = () => {
                     return (
                       <div
                         key={loc.id}
-                        className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/40"
+                        className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs border-line-subtle dark:bg-surface-sunken"
                       >
                         <div>
-                          <span className="mr-2 rounded bg-slate-200 px-1.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                          <span className="mr-2 rounded bg-slate-200 px-1.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-surface-elevated dark:text-ink-primary">
                             {loc.location_type}
                           </span>
-                          <strong className="text-sm text-slate-900 dark:text-white">
+                          <strong className="text-sm text-ink-primary">
                             {loc.name}
                           </strong>
                           <span className="ml-2 font-mono text-slate-500">({loc.code})</span>
@@ -321,8 +321,8 @@ export const SitesManagerView: React.FC = () => {
 
           {/* Static & Smart Asset Groups */}
           <div className="card p-5">
-            <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
-              <FolderKanban className="h-4 w-4 text-mo-navy dark:text-teal-300" />
+            <h2 className="mb-3 flex items-center gap-2 text-base font-semibold text-ink-primary">
+              <FolderKanban className="h-4 w-4 text-accent-text" />
               Asset Groups ({assetGroups.length})
             </h2>
             {assetGroups.length === 0 ? (
@@ -334,10 +334,10 @@ export const SitesManagerView: React.FC = () => {
                 {assetGroups.map((g) => (
                   <div
                     key={g.id}
-                    className="rounded-lg border border-slate-200 p-3 text-xs dark:border-slate-800"
+                    className="rounded-lg border border-slate-200 p-3 text-xs border-line-subtle"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <strong className="text-sm text-slate-900 dark:text-white">{g.name}</strong>
+                      <strong className="text-sm text-ink-primary">{g.name}</strong>
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                           g.group_type === "smart"
@@ -457,7 +457,7 @@ export const SitesManagerView: React.FC = () => {
                 {customFieldDefs.map((f) => (
                   <span
                     key={f.key}
-                    className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:bg-surface-sunken dark:text-ink-primary"
                   >
                     {f.label}
                   </span>

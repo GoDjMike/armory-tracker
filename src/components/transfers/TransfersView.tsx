@@ -235,10 +235,10 @@ export const TransfersView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-mo-navy dark:text-white">
+          <h1 className="text-2xl font-semibold text-ink-primary">
             Site-to-Site Batch Transfers
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-ink-secondary">
             Temporary loans with automatic return reminders, or permanent transfers protected by strict Double-Confirmation Sign-Off.
           </p>
         </div>
@@ -292,7 +292,7 @@ export const TransfersView: React.FC = () => {
       ) : transfers.length === 0 ? (
         <div className="card p-12 text-center">
           <ArrowRightLeft className="mx-auto h-10 w-10 text-slate-300" />
-          <h3 className="mt-3 text-base font-semibold text-slate-800 dark:text-slate-200">
+          <h3 className="mt-3 text-base font-semibold text-ink-primary">
             No Site Transfers Yet
           </h3>
           <p className="mt-1 text-xs text-slate-500">
@@ -305,18 +305,18 @@ export const TransfersView: React.FC = () => {
             const days = daysUntil(tr.expires_at);
             return (
               <div key={tr.id} className="card overflow-hidden">
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 bg-slate-50/80 px-5 py-4 dark:border-slate-800 dark:bg-slate-900/90">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 bg-slate-50/80 px-5 py-4 border-line-subtle dark:bg-surface-raised">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-semibold text-mo-navy dark:text-teal-300">
+                      <span className="font-mono text-sm font-semibold text-accent-text">
                         {tr.transfer_number}
                       </span>
                       <StatusBadge status={tr.status} size="md" />
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           tr.transfer_type === "temporary"
-                            ? "bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-200"
-                            : "bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-200"
+                            ? "bg-slate-100 text-slate-800 dark:bg-surface-sunken dark:text-ink-primary"
+                            : "bg-slate-200 text-slate-800 dark:bg-surface-sunken dark:text-ink-primary"
                         }`}
                       >
                         {tr.transfer_type} Transfer
@@ -342,9 +342,9 @@ export const TransfersView: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="mt-2 flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-white">
+                    <div className="mt-2 flex items-center gap-2 text-base font-semibold text-ink-primary">
                       <span>{tr.origin_site_name}</span>
-                      <ArrowRight className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+                      <ArrowRight className="h-4 w-4 text-accent-text" />
                       <span>{tr.dest_site_name}</span>
                       <span className="text-xs font-semibold text-slate-500">
                         ({tr.items.length} asset{tr.items.length === 1 ? "" : "s"})
@@ -409,12 +409,12 @@ export const TransfersView: React.FC = () => {
                 </div>
 
                 {/* 3-Step Double-Confirmation Signature Progress */}
-                <div className="grid grid-cols-1 gap-3 border-b border-slate-100 bg-white px-5 py-3 text-xs dark:border-slate-800 dark:bg-slate-900 md:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 border-b border-slate-100 bg-white px-5 py-3 text-xs border-line-subtle dark:bg-surface-raised md:grid-cols-3">
                   <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-2.5 dark:border-emerald-900/50 dark:bg-emerald-950/20">
                     <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                       1. Initiator Signed
                     </div>
-                    <div className="mt-0.5 font-semibold text-slate-900 dark:text-white">
+                    <div className="mt-0.5 font-semibold text-ink-primary">
                       {tr.initiator_name}
                     </div>
                     <div className="text-xs text-slate-500">
@@ -432,7 +432,7 @@ export const TransfersView: React.FC = () => {
                     <div className="text-xs font-semibold text-slate-500">
                       2. Origin Supervisor Counter-Sign
                     </div>
-                    <div className="mt-0.5 font-semibold text-slate-900 dark:text-white">
+                    <div className="mt-0.5 font-semibold text-ink-primary">
                       {tr.origin_approver_name || "Pending Counter-Signature"}
                     </div>
                     <div className="text-xs text-slate-500">
@@ -444,13 +444,13 @@ export const TransfersView: React.FC = () => {
                     className={`rounded-lg border p-2.5 ${
                       tr.received_at
                         ? "border-emerald-200 bg-emerald-50/50 dark:border-emerald-900/50 dark:bg-emerald-950/20"
-                        : "border-dashed border-slate-200 bg-slate-50/40 dark:border-slate-800 dark:bg-slate-800/30"
+                        : "border-dashed border-slate-200 bg-slate-50/40 border-line-subtle dark:bg-surface-sunken"
                     }`}
                   >
                     <div className="text-xs font-semibold text-slate-500">
                       3. Receiving Custodian Sign-Off
                     </div>
-                    <div className="mt-0.5 font-semibold text-slate-900 dark:text-white">
+                    <div className="mt-0.5 font-semibold text-ink-primary">
                       {tr.receiver_name || "Awaiting Physical Receipt"}
                     </div>
                     <div className="text-xs text-slate-500">
@@ -468,12 +468,12 @@ export const TransfersView: React.FC = () => {
                     {tr.items.map((item) => (
                       <div
                         key={item.id}
-                        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs dark:border-slate-800 dark:bg-slate-800/40"
+                        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs border-line-subtle dark:bg-surface-sunken"
                       >
-                        <span className="font-mono font-semibold text-mo-navy dark:text-teal-300">
+                        <span className="font-mono font-semibold text-accent-text">
                           {item.asset_tag}
                         </span>
-                        <span className="text-slate-700 dark:text-slate-300">{item.model}</span>
+                        <span className="text-ink-secondary">{item.model}</span>
                         <span className="font-mono text-xs text-slate-400">
                           ({item.serial_number})
                         </span>
@@ -511,8 +511,8 @@ export const TransfersView: React.FC = () => {
               onClick={() => setTransferType("temporary")}
               className={`rounded-xl border-2 p-3.5 text-left transition ${
                 transferType === "temporary"
-                  ? "border-mo-navy bg-mo-navy/5 dark:border-mo-gold dark:bg-mo-gold/10"
-                  : "border-slate-200 dark:border-slate-800"
+                  ? "border-accent-bar bg-accent-soft"
+                  : "border-line-subtle"
               }`}
             >
               <div className="text-sm font-semibold">Temporary Transfer (Loan)</div>
@@ -525,8 +525,8 @@ export const TransfersView: React.FC = () => {
               onClick={() => setTransferType("permanent")}
               className={`rounded-xl border-2 p-3.5 text-left transition ${
                 transferType === "permanent"
-                  ? "border-mo-navy bg-mo-navy/5 dark:border-mo-gold dark:bg-mo-gold/10"
-                  : "border-slate-200 dark:border-slate-800"
+                  ? "border-accent-bar bg-accent-soft"
+                  : "border-line-subtle"
               }`}
             >
               <div className="text-sm font-semibold">Permanent Site Reassignment</div>
@@ -571,7 +571,7 @@ export const TransfersView: React.FC = () => {
           </div>
 
           {transferType === "temporary" && (
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 dark:border-slate-900 dark:bg-slate-950/30 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 border-line-subtle dark:bg-surface-sunken md:grid-cols-2">
               <div>
                 <label className="field-label">Scheduled Return Expiration Date *</label>
                 <input
@@ -599,7 +599,7 @@ export const TransfersView: React.FC = () => {
             <label className="field-label">
               Select In-Vault Equipment at Origin ({selectedAssetIds.length} Selected) *
             </label>
-            <div className="max-h-48 space-y-1.5 overflow-y-auto rounded-lg border border-slate-200 p-2.5 dark:border-slate-800">
+            <div className="max-h-48 space-y-1.5 overflow-y-auto rounded-lg border border-slate-200 p-2.5 border-line-subtle">
               {siteAssets.length === 0 ? (
                 <div className="py-4 text-center text-xs text-slate-500">
                   No in-vault assets available at the selected origin site.
@@ -610,7 +610,7 @@ export const TransfersView: React.FC = () => {
                   return (
                     <label
                       key={a.id}
-                      className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800"
+                      className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-xs hover:bg-surface-hover"
                     >
                       <input
                         type="checkbox"
@@ -661,7 +661,7 @@ export const TransfersView: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+          <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 border-line-subtle">
             <button type="button" className="btn-secondary" onClick={() => setCreateOpen(false)}>
               Cancel
             </button>
@@ -693,13 +693,13 @@ export const TransfersView: React.FC = () => {
                   Physically Verify Each Serial Number ({verifiedIds.length}/
                   {signModalTransfer.items.length} Checked)
                 </label>
-                <div className="max-h-52 space-y-1.5 overflow-y-auto rounded-lg border border-slate-200 p-2.5 dark:border-slate-800">
+                <div className="max-h-52 space-y-1.5 overflow-y-auto rounded-lg border border-slate-200 p-2.5 border-line-subtle">
                   {signModalTransfer.items.map((item) => {
                     const checked = verifiedIds.includes(item.asset_id);
                     return (
                       <label
                         key={item.id}
-                        className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800"
+                        className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-xs hover:bg-surface-hover"
                       >
                         <input
                           type="checkbox"
@@ -712,7 +712,7 @@ export const TransfersView: React.FC = () => {
                             )
                           }
                         />
-                        <span className="font-mono font-semibold text-mo-navy dark:text-teal-300">
+                        <span className="font-mono font-semibold text-accent-text">
                           {item.asset_tag}
                         </span>
                         <span className="font-semibold">{item.model}</span>
@@ -782,7 +782,7 @@ export const TransfersView: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+            <div className="flex justify-end gap-2 border-t border-slate-200 pt-4 border-line-subtle">
               <button
                 type="button"
                 className="btn-secondary"

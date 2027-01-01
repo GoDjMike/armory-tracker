@@ -49,6 +49,7 @@ Keep the desktop sync hub on a protected network. Never publish it to the intern
 ## Build and test
 
 ```powershell
+npm run audit:design
 npm run build
 cargo test --manifest-path src-tauri/Cargo.toml --locked
 npm run build:windows
@@ -64,7 +65,7 @@ node tests/peer-browser.mjs
 node tests/peer-browser.mjs --qr
 ```
 
-See [pairing and troubleshooting](docs/MOBILE.md) and [signing a Windows release](docs/RELEASING.md).
+See [pairing and troubleshooting](docs/MOBILE.md), [design system and UX principles](docs/DESIGN_SYSTEM.md) and [signing a Windows release](docs/RELEASING.md).
 
 ## License
 

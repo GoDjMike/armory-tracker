@@ -20,6 +20,7 @@ import { OnboardingWizard } from "./components/onboarding/OnboardingWizard";
 import { ArmorerBenchView } from "./components/repairs/ArmorerBenchView";
 import { ReportsView } from "./components/reports/ReportsView";
 import { TransfersView } from "./components/transfers/TransfersView";
+import { TooltipProvider } from "./components/ui/Tooltip";
 
 const MainRouter: React.FC = () => {
   const {
@@ -40,13 +41,13 @@ const MainRouter: React.FC = () => {
 
   if (loadingStatus) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-mo-navy text-mo-gold shadow-lg">
-          <Shield className="h-9 w-9" />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-surface-canvas text-ink-primary">
+        <div className="squircle-outer flex h-14 w-14 items-center justify-center border border-line-sidebar bg-surface-sidebar text-[#97B89A] shadow-sm">
+          <Shield className="h-7 w-7" />
         </div>
-        <div className="mt-4 flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-300">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Initializing Armory Tracker Vault...
+        <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-ink-secondary">
+          <Loader2 className="h-4 w-4 animate-spin text-accent-text" />
+          Opening Armory Tracker vault…
         </div>
       </div>
     );
@@ -103,8 +104,10 @@ const MainRouter: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <AppProvider>
-      <MainRouter />
-      <ToastContainer />
+      <TooltipProvider>
+        <MainRouter />
+        <ToastContainer />
+      </TooltipProvider>
     </AppProvider>
   );
 };

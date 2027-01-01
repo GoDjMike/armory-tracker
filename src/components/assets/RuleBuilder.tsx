@@ -152,8 +152,8 @@ export const RuleBuilder: React.FC<RuleBuilderProps> = ({
       <div
         className={`rounded-xl border ${
           depth === 0
-            ? "border-slate-200 bg-slate-50/80 dark:border-slate-700 dark:bg-slate-900/70"
-            : "border-mo-navy/25 bg-white dark:border-mo-gold/30 dark:bg-slate-950/60"
+            ? "border-slate-200 bg-slate-50/80 border-line-subtle dark:bg-surface-raised"
+            : "border-accent-soft-border bg-surface-raised"
         } ${compact ? "p-3" : "p-4"} space-y-3`}
       >
         {/* Group Header */}
@@ -162,14 +162,14 @@ export const RuleBuilder: React.FC<RuleBuilderProps> = ({
             <span className="text-xs font-semibold text-slate-500">
               Match
             </span>
-            <div className="inline-flex overflow-hidden rounded-lg border border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
+            <div className="inline-flex overflow-hidden rounded-lg border border-slate-300 bg-white border-line-subtle dark:bg-surface-raised">
               <button
                 type="button"
                 onClick={() => updateGroup({ ...group, op: "AND" })}
                 className={`px-3 py-1 text-xs font-semibold transition ${
                   group.op === "AND"
-                    ? "bg-mo-navy text-white dark:bg-mo-gold dark:text-slate-950"
-                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                    ? "bg-accent-fill text-accent-ink"
+                    : "text-slate-600 hover:bg-slate-100 dark:text-ink-secondary hover:bg-surface-hover"
                 }`}
               >
                 ALL Rules (AND)
@@ -179,8 +179,8 @@ export const RuleBuilder: React.FC<RuleBuilderProps> = ({
                 onClick={() => updateGroup({ ...group, op: "OR" })}
                 className={`px-3 py-1 text-xs font-semibold transition ${
                   group.op === "OR"
-                    ? "bg-mo-navy text-white dark:bg-mo-gold dark:text-slate-950"
-                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                    ? "bg-accent-fill text-accent-ink"
+                    : "text-slate-600 hover:bg-slate-100 dark:text-ink-secondary hover:bg-surface-hover"
                 }`}
               >
                 ANY Rule (OR)
@@ -249,7 +249,7 @@ export const RuleBuilder: React.FC<RuleBuilderProps> = ({
               return (
                 <div
                   key={idx}
-                  className="grid grid-cols-1 items-start gap-2 rounded-lg border border-slate-200 bg-white p-2.5 dark:border-slate-800 dark:bg-slate-900 md:grid-cols-12"
+                  className="grid grid-cols-1 items-start gap-2 rounded-lg border border-slate-200 bg-white p-2.5 border-line-subtle dark:bg-surface-raised md:grid-cols-12"
                 >
                   {/* Field */}
                   <div className="md:col-span-4">
@@ -339,7 +339,7 @@ export const RuleBuilder: React.FC<RuleBuilderProps> = ({
                       />
                     ) : fDef.kind === "select" && fDef.options ? (
                       isMulti ? (
-                        <div className="flex max-h-28 flex-wrap gap-1 overflow-y-auto rounded-lg border border-slate-200 p-1.5 dark:border-slate-700">
+                        <div className="flex max-h-28 flex-wrap gap-1 overflow-y-auto rounded-lg border border-slate-200 p-1.5 border-line-subtle">
                           {fDef.options.map((opt) => {
                             const arr = Array.isArray(node.value)
                               ? (node.value as string[])
@@ -357,8 +357,8 @@ export const RuleBuilder: React.FC<RuleBuilderProps> = ({
                                 }}
                                 className={`rounded px-2 py-0.5 text-xs font-semibold transition ${
                                   checked
-                                    ? "bg-mo-navy text-white dark:bg-mo-gold dark:text-slate-950"
-                                    : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                                    ? "bg-accent-fill text-accent-ink"
+                                    : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-surface-sunken dark:text-ink-secondary"
                                 }`}
                               >
                                 {opt.label}

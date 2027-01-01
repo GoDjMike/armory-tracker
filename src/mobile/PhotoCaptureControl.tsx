@@ -118,7 +118,7 @@ export const PhotoCaptureControl: React.FC<PhotoCaptureControlProps> = ({
             >
               <X className="h-4 w-4" />
             </button>
-            <div className="bg-slate-900/80 px-2.5 py-1 text-right font-mono text-[10px] text-white">
+            <div className="bg-surface-sidebar/90 px-2.5 py-1 text-right font-mono text-[10px] text-white">
               Compressed JPEG • {formatBytes(preview.byteSize)}
             </div>
           </div>

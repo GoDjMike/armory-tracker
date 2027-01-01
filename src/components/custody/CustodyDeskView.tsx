@@ -285,15 +285,15 @@ export const CustodyDeskView: React.FC = () => {
       {/* Header + Mode Switch */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-mo-navy dark:text-white">
+          <h1 className="text-2xl font-semibold text-ink-primary">
             Check-Out &amp; Return Desk
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-ink-secondary">
             Digital custody logbook card — sign firearms out with optional ammo issuance, or return to vault with round counts.
           </p>
         </div>
 
-        <div className="inline-flex overflow-hidden rounded-xl border-2 border-mo-navy bg-white p-1 shadow-sm dark:border-mo-gold dark:bg-slate-900">
+        <div className="inline-flex overflow-hidden rounded-xl border-2 border-line-strong bg-surface-raised p-1 shadow-sm">
           <button
             type="button"
             onClick={() => {
@@ -302,8 +302,8 @@ export const CustodyDeskView: React.FC = () => {
             }}
             className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition ${
               mode === "checkout"
-                ? "bg-mo-navy text-white dark:bg-mo-gold dark:text-slate-950"
-                : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                ? "bg-accent-fill text-accent-ink"
+                : "text-slate-700 hover:bg-slate-100 dark:text-ink-secondary hover:bg-surface-hover"
             }`}
           >
             <ClipboardCheck className="h-4 w-4" />
@@ -317,8 +317,8 @@ export const CustodyDeskView: React.FC = () => {
             }}
             className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition ${
               mode === "checkin"
-                ? "bg-mo-navy text-white dark:bg-mo-gold dark:text-slate-950"
-                : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                ? "bg-accent-fill text-accent-ink"
+                : "text-slate-700 hover:bg-slate-100 dark:text-ink-secondary hover:bg-surface-hover"
             }`}
           >
             <RotateCcw className="h-4 w-4" />
@@ -358,8 +358,8 @@ export const CustodyDeskView: React.FC = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left: Available Assets Picker */}
         <div className="card flex flex-col lg:col-span-5">
-          <div className="border-b border-slate-200 p-4 dark:border-slate-800">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="border-b border-slate-200 p-4 border-line-subtle">
+            <h2 className="text-sm font-semibold text-ink-primary">
               1. {mode === "checkout" ? "Select In-Vault Equipment" : "Select Checked-Out Equipment"}
             </h2>
             <form onSubmit={handleScanAdd} className="mt-2.5 flex gap-2">
@@ -390,7 +390,7 @@ export const CustodyDeskView: React.FC = () => {
             </div>
           </div>
 
-          <div className="max-h-[460px] flex-1 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
+          <div className="max-h-[460px] flex-1 divide-y divide-slate-100 overflow-y-auto divide-line-subtle">
             {loading ? (
               <div className="flex items-center justify-center py-12 text-slate-500">
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -407,7 +407,7 @@ export const CustodyDeskView: React.FC = () => {
                 return (
                   <label
                     key={a.id}
-                    className={`flex cursor-pointer items-center gap-3 px-4 py-3 transition hover:bg-slate-50 dark:hover:bg-slate-800/50 ${
+                    className={`flex cursor-pointer items-center gap-3 px-4 py-3 transition hover:bg-surface-hover ${
                       picked ? "bg-amber-50/70 dark:bg-amber-950/25" : ""
                     }`}
                   >
@@ -419,10 +419,10 @@ export const CustodyDeskView: React.FC = () => {
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-mo-navy dark:text-teal-300">
+                        <span className="font-mono text-xs font-semibold text-accent-text">
                           {a.asset_tag}
                         </span>
-                        <span className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+                        <span className="truncate text-xs font-semibold text-ink-primary">
                           {a.manufacturer_name} {a.model}
                         </span>
                       </div>
@@ -443,9 +443,9 @@ export const CustodyDeskView: React.FC = () => {
 
         {/* Right: Pen-and-Paper Custody Card Form */}
         <div className="card p-6 lg:col-span-7">
-          <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
+          <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 border-line-subtle">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-ink-primary">
                 2.{" "}
                 {mode === "checkout"
                   ? "Checkout details"
@@ -472,7 +472,7 @@ export const CustodyDeskView: React.FC = () => {
               {selectedAssets.map((a) => (
                 <span
                   key={a.id}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-mo-navy px-3 py-1 text-xs font-semibold text-white dark:bg-mo-gold dark:text-slate-950"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-accent-fill px-3 py-1 text-xs font-semibold text-accent-ink"
                 >
                   <span className="font-mono">{a.asset_tag}</span>
                   <span>{a.model}</span>
@@ -489,7 +489,7 @@ export const CustodyDeskView: React.FC = () => {
           )}
 
           {selectedIds.length === 0 ? (
-            <p className="rounded-lg bg-slate-50 p-5 text-sm text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            <p className="rounded-lg bg-slate-50 p-5 text-sm text-slate-600 dark:bg-surface-sunken dark:text-ink-secondary">
               Scan a tag or select an asset to see {mode === "checkout" ? "recipient and checkout" : "condition and return"} details.
             </p>
           ) : mode === "checkout" ? (
@@ -583,15 +583,15 @@ export const CustodyDeskView: React.FC = () => {
               </div>
 
               {/* Optional Ammunition Issuance */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 border-line-subtle dark:bg-surface-sunken">
+                <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-ink-primary">
                   <input
                     type="checkbox"
                     checked={issueAmmo}
                     onChange={(e) => setIssueAmmo(e.target.checked)}
                     className="h-4 w-4 rounded border-slate-300"
                   />
-                  <Target className="h-4 w-4 text-teal-700 dark:text-teal-300" />
+                  <Target className="h-4 w-4 text-accent-text" />
                   Issue ammunition and deduct it from stock
                 </label>
 
@@ -726,7 +726,7 @@ export const CustodyDeskView: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-semibold dark:border-slate-800 dark:bg-slate-800/40">
+                <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm font-semibold border-line-subtle dark:bg-surface-sunken">
                   <input
                     type="checkbox"
                     checked={cleanedBeforeReturn}
@@ -801,14 +801,14 @@ export const CustodyDeskView: React.FC = () => {
 
       {/* Recent Custody Logbook */}
       <div className="card overflow-hidden">
-        <div className="border-b border-slate-200 bg-slate-50 px-5 py-3.5 dark:border-slate-800 dark:bg-slate-900">
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <div className="border-b border-slate-200 bg-slate-50 px-5 py-3.5 border-line-subtle dark:bg-surface-raised">
+          <h3 className="text-sm font-semibold text-ink-primary">
             Recent Custody Sign-Out / Return Logbook
           </h3>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
-            <thead className="bg-slate-50 dark:bg-slate-800/50">
+          <table className="min-w-full divide-y divide-slate-200 text-xs divide-line-subtle">
+            <thead className="bg-surface-sunken">
               <tr>
                 <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">Time</th>
                 <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">Action</th>
@@ -818,7 +818,7 @@ export const CustodyDeskView: React.FC = () => {
                 <th className="px-4 py-2.5 text-right font-semibold uppercase text-slate-500">Receipt</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-line-subtle">
               {history.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
@@ -829,7 +829,7 @@ export const CustodyDeskView: React.FC = () => {
                 history.map((tx) => (
                   <tr
                     key={tx.id}
-                    className="hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                    className="hover:bg-surface-hover"
                   >
                     <td className="whitespace-nowrap px-4 py-2.5 text-slate-500">
                       {formatDateTime(tx.occurred_at)}
@@ -843,21 +843,21 @@ export const CustodyDeskView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => openAssetDrawer(tx.asset_id, "overview")}
-                        className="font-mono font-semibold text-mo-navy hover:underline dark:text-teal-300"
+                        className="font-mono font-semibold text-accent-text hover:underline text-accent-text"
                       >
                         {tx.asset_tag}
                       </button>
                       <div className="font-mono text-xs text-slate-500">{tx.serial_number}</div>
                     </td>
                     <td className="px-4 py-2.5">
-                      <div className="font-semibold text-slate-900 dark:text-white">
+                      <div className="font-semibold text-ink-primary">
                         {tx.recipient_name}
                       </div>
                       {tx.recipient_badge && (
                         <div className="text-xs text-slate-500">Badge #{tx.recipient_badge}</div>
                       )}
                     </td>
-                    <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-2.5 text-ink-secondary">
                       {tx.purpose || "—"}
                       {tx.rounds_fired > 0 ? ` • ${tx.rounds_fired} rds fired` : ""}
                       {tx.malfunctions_reported ? (

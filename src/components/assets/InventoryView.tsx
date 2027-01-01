@@ -29,6 +29,7 @@ import { BarcodePrintModal } from "../common/BarcodePrintModal";
 import { Modal } from "../common/Modal";
 import { SpreadsheetImportModal } from "../common/SpreadsheetImportModal";
 import { ConditionBadge, StatusBadge } from "../common/StatusBadge";
+import { PopoverMenu } from "../ui/PopoverMenu";
 import { AssetRegistrationModal } from "./AssetRegistrationModal";
 import { createEmptyRuleGroup, RuleBuilder } from "./RuleBuilder";
 
@@ -59,13 +60,18 @@ export const InventoryView: React.FC = () => {
   const [sortBy, setSortBy] = useState("asset_tag");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
 
-  // Multi-property Rule Builder
+  // Progressive disclosure trays
   const [showFilters, setShowFilters] = useState(false);
-  const [fileTools, setFileTools] = useState(false);
   const [ruleBuilderOpen, setRuleBuilderOpen] = useState(false);
   const [ruleAst, setRuleAst] = useState<FilterRuleGroup>(createEmptyRuleGroup());
   const [ruleActive, setRuleActive] = useState(false);
-  const extraCount = [caliberId, manufacturerId, groupId, ruleActive, sortBy !== "asset_tag" || sortDir !== "asc"].filter(Boolean).length;
+  const extraCount = [
+    caliberId,
+    manufacturerId,
+    groupId,
+    ruleActive,
+    sortBy !== "asset_tag" || sortDir !== "asc",
+  ].filter(Boolean).length;
 
   // Table state
   const [assets, setAssets] = useState<AssetDto[]>([]);
@@ -83,7 +89,7 @@ export const InventoryView: React.FC = () => {
   const [savingGroup, setSavingGroup] = useState(false);
   const [exporting, setExporting] = useState(false);
 
-  // Apply drill-down preset from Dashboard if present
+  // Apply drill-down preset from Overview if present
   useEffect(() => {
     if (!inventoryFilterPreset) return;
     if (inventoryFilterPreset.siteId !== undefined) setSiteId(inventoryFilterPreset.siteId ?? "");
@@ -130,7 +136,10 @@ export const InventoryView: React.FC = () => {
       setAssets(resp.items);
       setTotalCount(resp.total_count);
     } catch (err) {
-      addToast("error", "Could not load inventory", extractErrorMessage(err));
+      addToast("error", "Could not load inventory", extractErrorMessage(err), {
+        label: "Retry",
+        onClick: () => void fetchAssets(),
+      });
     } finally {
       setLoading(false);
     }
@@ -143,7 +152,6 @@ export const InventoryView: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [fetchAssets, dataRevision]);
 
-  // Virtualizer for huge asset tables (zero lag & zero memory leaks)
   const parentRef = useRef<HTMLDivElement>(null);
   const rowVirtualizer = useVirtualizer({
     count: assets.length,
@@ -154,6 +162,10 @@ export const InventoryView: React.FC = () => {
 
   const selectedArray = useMemo(() => Array.from(selectedIds), [selectedIds]);
   const allVisibleSelected = assets.length > 0 && selectedIds.size === assets.length;
+  const activeSiteName = useMemo(
+    () => (siteId ? sites.find((s) => s.id === siteId)?.name ?? null : null),
+    [siteId, sites]
+  );
 
   const toggleSelectAll = () => {
     if (allVisibleSelected) {
@@ -172,7 +184,20 @@ export const InventoryView: React.FC = () => {
     });
   };
 
+  // Postel's Law: Clearing filters preserves the prior filter snapshot for instant Undo
   const clearAllFilters = () => {
+    const prev = {
+      search,
+      siteId,
+      status,
+      category,
+      caliberId,
+      manufacturerId,
+      groupId,
+      sortBy,
+      sortDir,
+      ruleActive,
+    };
     setSearch("");
     setSiteId("");
     setStatus("");
@@ -184,6 +209,21 @@ export const InventoryView: React.FC = () => {
     setSortDir("asc");
     setRuleActive(false);
     setRuleBuilderOpen(false);
+    addToast("info", "Filters cleared", "Showing all active inventory records.", {
+      label: "Undo",
+      onClick: () => {
+        setSearch(prev.search);
+        setSiteId(prev.siteId);
+        setStatus(prev.status);
+        setCategory(prev.category);
+        setCaliberId(prev.caliberId);
+        setManufacturerId(prev.manufacturerId);
+        setGroupId(prev.groupId);
+        setSortBy(prev.sortBy);
+        setSortDir(prev.sortDir);
+        setRuleActive(prev.ruleActive);
+      },
+    });
   };
 
   const handleExportFiltered = async (format: "xlsx" | "csv" | "pdf") => {
@@ -192,9 +232,9 @@ export const InventoryView: React.FC = () => {
       const path = await pickExportSavePath(`Armory-Tracker-Inventory`, format);
       if (!path) return;
       await api.exportFilteredAssets(buildQueryReq(), format, path);
-      addToast("success", "Export Saved", `Exported ${totalCount} filtered assets to ${path}`);
+      addToast("success", "Export saved", `Saved ${totalCount} filtered assets to ${path}.`);
     } catch (err) {
-      addToast("error", "Export Failed", extractErrorMessage(err));
+      addToast("error", "Export failed", extractErrorMessage(err));
     } finally {
       setExporting(false);
     }
@@ -219,7 +259,7 @@ export const InventoryView: React.FC = () => {
       setNewGroupDesc("");
       addToast(
         "success",
-        "Asset Group Created",
+        "Asset group created",
         `Added ${selectedArray.length} selected assets to "${newGroupName.trim()}".`
       );
     } catch (err) {
@@ -229,25 +269,58 @@ export const InventoryView: React.FC = () => {
     }
   };
 
+  const hasAnyFilter = Boolean(
+    search || siteId || status || category || caliberId || manufacturerId || groupId || extraCount > 0
+  );
+
   return (
-    <div className="flex h-full flex-col gap-4">
-      {/* Page Title & Primary Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex h-full flex-col gap-3.5">
+      {/* Page Title & Primary Actions (Hick's Law + JTBD Progressive Disclosure) */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-mo-navy dark:text-white">
-            Inventory
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Showing <strong>{formatNumber(assets.length)}</strong> of{" "}
-            <strong>{formatNumber(totalCount)}</strong> assets
+          <h1 className="text-2xl font-semibold tracking-tight text-ink-primary">Inventory</h1>
+          <p className="mt-0.5 text-xs text-ink-secondary">
+            Showing <strong className="tabular-nums text-ink-primary">{formatNumber(assets.length)}</strong> of{" "}
+            <strong className="tabular-nums text-ink-primary">{formatNumber(totalCount)}</strong> assets
+            {activeSiteName ? ` · ${activeSiteName}` : ""}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="btn-secondary" aria-expanded={fileTools}
-            onClick={() => setFileTools(open => !open)}>
-            <FileSpreadsheet className="h-4 w-4" /> Import / export
-          </button>
+          <PopoverMenu
+            label="Import and export options"
+            items={[
+              {
+                id: "import",
+                label: "Import spreadsheet",
+                description: "Load Excel (.xlsx) or CSV inventory",
+                icon: <FileSpreadsheet className="h-4 w-4" />,
+                onSelect: () => setImportOpen(true),
+              },
+              {
+                id: "export-xlsx",
+                label: "Export to Excel (.xlsx)",
+                icon: <Download className="h-4 w-4" />,
+                disabled: exporting,
+                dividerBefore: true,
+                onSelect: () => void handleExportFiltered("xlsx"),
+              },
+              {
+                id: "export-csv",
+                label: "Export to CSV",
+                icon: <Download className="h-4 w-4" />,
+                disabled: exporting,
+                onSelect: () => void handleExportFiltered("csv"),
+              },
+              {
+                id: "export-pdf",
+                label: "Export printable PDF",
+                icon: <Download className="h-4 w-4" />,
+                disabled: exporting,
+                onSelect: () => void handleExportFiltered("pdf"),
+              },
+            ]}
+          />
           <button
             type="button"
             onClick={() => setRegisterOpen(true)}
@@ -259,28 +332,15 @@ export const InventoryView: React.FC = () => {
         </div>
       </div>
 
-      {fileTools && (
-        <div className="card flex flex-wrap items-center gap-2 p-3">
-          <button type="button" className="btn-secondary btn-sm" onClick={() => setImportOpen(true)}>Import Excel or CSV</button>
-          <span className="ml-auto text-sm">Export results</span>
-          {(["xlsx", "csv", "pdf"] as const).map(fmt => (
-            <button key={fmt} type="button" disabled={exporting} className="btn-secondary btn-sm"
-              onClick={() => handleExportFiltered(fmt)}>
-              <Download className="h-4 w-4" />{fmt.toUpperCase()}
-            </button>
-          ))}
-        </div>
-      )}
-
       {/* Filter Bar */}
-      <div className="card space-y-3 p-4">
-        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-12">
+      <div className="card space-y-3 p-3">
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-12">
           <div className="relative md:col-span-4">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
             <input
               type="text"
               className="input-field pl-9"
-              placeholder="Search tag, serial #, make, model, officer..."
+              placeholder="Search tag, serial number, model, or officer…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -290,6 +350,7 @@ export const InventoryView: React.FC = () => {
             className="input-field md:col-span-2"
             value={siteId}
             onChange={(e) => setSiteId(e.target.value)}
+            aria-label="Filter by storage site"
           >
             <option value="">All Sites</option>
             {sites.map((s) => (
@@ -303,6 +364,7 @@ export const InventoryView: React.FC = () => {
             className="input-field md:col-span-2"
             value={status}
             onChange={(e) => setStatus(e.target.value)}
+            aria-label="Filter by status"
           >
             <option value="">All Statuses</option>
             {ASSET_STATUSES.map((s) => (
@@ -316,6 +378,7 @@ export const InventoryView: React.FC = () => {
             className="input-field md:col-span-2"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
+            aria-label="Filter by category"
           >
             <option value="">All Categories</option>
             {ASSET_CATEGORIES.map((c) => (
@@ -325,141 +388,166 @@ export const InventoryView: React.FC = () => {
             ))}
           </select>
 
-          <button type="button" className="btn-secondary px-2 md:col-span-2"
-            aria-expanded={showFilters} onClick={() => setShowFilters(o => !o)}>
-            <SlidersHorizontal className="h-4 w-4" /> Filters{extraCount > 0 && ` (${extraCount})`}
+          <button
+            type="button"
+            className={`btn-secondary px-2.5 md:col-span-2 ${
+              showFilters || extraCount > 0 ? "border-accent-soft-border bg-accent-soft text-accent-text" : ""
+            }`}
+            aria-expanded={showFilters}
+            onClick={() => setShowFilters((o) => !o)}
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+            <span>Filters{extraCount > 0 ? ` (${extraCount})` : ""}</span>
           </button>
         </div>
 
-        {showFilters && <>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button type="button" className="btn-secondary btn-sm" aria-expanded={ruleBuilderOpen}
-            onClick={() => setRuleBuilderOpen(o => !o)}>{ruleActive ? "Rules active" : "Rule builder"}</button>
-          <select
-            className="input-field w-44 py-1.5 text-xs"
-            value={caliberId}
-            onChange={(e) => setCaliberId(e.target.value)}
-          >
-            <option value="">All Calibers</option>
-            {calibers.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+        {showFilters && (
+          <>
+            <div className="flex flex-wrap items-center gap-2 border-t border-line-subtle pt-3">
+              <button
+                type="button"
+                className={`btn-secondary btn-sm ${
+                  ruleActive ? "border-accent-soft-border bg-accent-soft text-accent-text" : ""
+                }`}
+                aria-expanded={ruleBuilderOpen}
+                onClick={() => setRuleBuilderOpen((o) => !o)}
+              >
+                <Filter className="h-3.5 w-3.5" />
+                {ruleActive ? "Rules active" : "Rule builder"}
+              </button>
+              <select
+                className="input-field w-44 py-1.5 text-xs"
+                value={caliberId}
+                onChange={(e) => setCaliberId(e.target.value)}
+              >
+                <option value="">All Calibers</option>
+                {calibers.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
 
-          <select
-            className="input-field w-44 py-1.5 text-xs"
-            value={manufacturerId}
-            onChange={(e) => setManufacturerId(e.target.value)}
-          >
-            <option value="">All Manufacturers</option>
-            {manufacturers.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.name}
-              </option>
-            ))}
-          </select>
+              <select
+                className="input-field w-44 py-1.5 text-xs"
+                value={manufacturerId}
+                onChange={(e) => setManufacturerId(e.target.value)}
+              >
+                <option value="">All Manufacturers</option>
+                {manufacturers.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
 
-          <select
-            className="input-field w-44 py-1.5 text-xs"
-            value={groupId}
-            onChange={(e) => setGroupId(e.target.value)}
-          >
-            <option value="">All Groups</option>
-            {assetGroups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name} ({g.member_count})
-              </option>
-            ))}
-          </select>
+              <select
+                className="input-field w-44 py-1.5 text-xs"
+                value={groupId}
+                onChange={(e) => setGroupId(e.target.value)}
+              >
+                <option value="">All Groups</option>
+                {assetGroups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name} ({g.member_count})
+                  </option>
+                ))}
+              </select>
 
-          <select
-            className="input-field w-44 py-1.5 text-xs"
-            value={`${sortBy}:${sortDir}`}
-            onChange={(e) => {
-              const [sb, sd] = e.target.value.split(":");
-              setSortBy(sb);
-              setSortDir(sd as "asc" | "desc");
-            }}
-          >
-            <option value="asset_tag:asc">Sort: Asset Tag (A→Z)</option>
-            <option value="asset_tag:desc">Sort: Asset Tag (Z→A)</option>
-            <option value="serial_number:asc">Sort: Serial # (A→Z)</option>
-            <option value="round_count:desc">Sort: Highest Round Count</option>
-            <option value="updated_at:desc">Sort: Recently Updated</option>
-          </select>
+              <select
+                className="input-field w-48 py-1.5 text-xs"
+                value={`${sortBy}:${sortDir}`}
+                onChange={(e) => {
+                  const [sb, sd] = e.target.value.split(":");
+                  setSortBy(sb);
+                  setSortDir(sd as "asc" | "desc");
+                }}
+              >
+                <option value="asset_tag:asc">Sort: Asset Tag (A→Z)</option>
+                <option value="asset_tag:desc">Sort: Asset Tag (Z→A)</option>
+                <option value="serial_number:asc">Sort: Serial # (A→Z)</option>
+                <option value="round_count:desc">Sort: Highest Round Count</option>
+                <option value="updated_at:desc">Sort: Recently Updated</option>
+              </select>
 
-          {(search || siteId || status || category || caliberId || manufacturerId || groupId || extraCount > 0) && (
-            <button
-              type="button"
-              onClick={clearAllFilters}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
-            >
-              <X className="h-3.5 w-3.5" />
-              Clear Filters
-            </button>
-          )}
-        </div>
-
-        {/* Expandable Multi-Property Visual Rule Builder */}
-        {ruleBuilderOpen && (
-          <div className="space-y-3 border-t border-slate-200 pt-3 dark:border-slate-800">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-semibold text-mo-navy dark:text-teal-300">
-                <Filter className="h-4 w-4" />
-                Filter rules
-              </div>
-              <div className="flex items-center gap-2">
+              {hasAnyFilter && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setRuleActive(false);
-                    setRuleBuilderOpen(false);
-                  }}
-                  className="btn-secondary btn-sm"
+                  onClick={clearAllFilters}
+                  className="squircle-inner inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-signal-danger-text transition hover:bg-signal-danger-bg"
                 >
-                  Disable Rules
+                  <X className="h-3.5 w-3.5" />
+                  Clear filters
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRuleActive(true);
-                    void fetchAssets();
-                  }}
-                  className="btn-primary btn-sm"
-                >
-                  Apply Rule Filter
-                </button>
-              </div>
+              )}
             </div>
-            <RuleBuilder
-              value={ruleAst}
-              onChange={(next) => {
-                setRuleAst(next);
-                setRuleActive(true);
-              }}
-              sites={sites}
-              calibers={calibers}
-              manufacturers={manufacturers}
-              compact
-            />
-          </div>
+
+            {ruleBuilderOpen && (
+              <div className="space-y-3 border-t border-line-subtle pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-accent-text">
+                    <Filter className="h-3.5 w-3.5" />
+                    Multi-property filter rules
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRuleActive(false);
+                        setRuleBuilderOpen(false);
+                      }}
+                      className="btn-secondary btn-sm"
+                    >
+                      Disable rules
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRuleActive(true);
+                        void fetchAssets();
+                      }}
+                      className="btn-primary btn-sm"
+                    >
+                      Apply rule filter
+                    </button>
+                  </div>
+                </div>
+                <RuleBuilder
+                  value={ruleAst}
+                  onChange={(next) => {
+                    setRuleAst(next);
+                    setRuleActive(true);
+                  }}
+                  sites={sites}
+                  calibers={calibers}
+                  manufacturers={manufacturers}
+                  compact
+                />
+              </div>
+            )}
+          </>
         )}
-        </>}
       </div>
 
-      {/* Bulk Action Bar (appears when 1+ rows checked) */}
+      {/* Bulk Action Dock (Hick's Law: 3 primary actions + JTBD overflow menu) */}
       {selectedIds.size > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-mo-gold bg-mo-gold-pale px-4 py-3 shadow-sm dark:border-amber-700 dark:bg-amber-950/40">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-amber-100">
-            <span>{selectedIds.size} Asset{selectedIds.size === 1 ? "" : "s"} Selected</span>
+        <div
+          className="animate-popover-in squircle-mid flex flex-wrap items-center justify-between gap-3 border border-accent-soft-border bg-surface-elevated px-3.5 py-2.5"
+          style={{ boxShadow: "var(--shadow-card)" }}
+        >
+          <div className="flex items-center gap-2.5 text-xs text-ink-secondary">
+            <span className="squircle-inner inline-flex h-5 min-w-[20px] items-center justify-center border border-accent-soft-border bg-accent-soft px-1.5 font-mono text-[11px] font-bold tabular-nums text-accent-text">
+              {selectedIds.size}
+            </span>
+            <span className="font-medium text-ink-primary">
+              {selectedIds.size === 1 ? "Asset selected" : `${selectedIds.size} assets selected`}
+            </span>
             <button
               type="button"
               onClick={() => setSelectedIds(new Set())}
-              className="text-xs font-semibold underline opacity-80 hover:opacity-100"
+              className="text-ink-muted underline hover:text-ink-primary"
             >
-              Clear Selection
+              Clear
             </button>
           </div>
 
@@ -470,15 +558,7 @@ export const InventoryView: React.FC = () => {
               className="btn-primary btn-sm"
             >
               <ClipboardCheck className="h-3.5 w-3.5" />
-              Bulk Check-Out
-            </button>
-            <button
-              type="button"
-              onClick={() => stageAssetsForView("custody", selectedArray, "checkin")}
-              className="btn-secondary btn-sm"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Bulk Check-In
+              Check out
             </button>
             <button
               type="button"
@@ -486,7 +566,7 @@ export const InventoryView: React.FC = () => {
               className="btn-secondary btn-sm"
             >
               <Wrench className="h-3.5 w-3.5" />
-              Bulk Repair / Upgrade
+              Log repair
             </button>
             <button
               type="button"
@@ -494,64 +574,79 @@ export const InventoryView: React.FC = () => {
               className="btn-secondary btn-sm"
             >
               <ArrowRightLeft className="h-3.5 w-3.5" />
-              Batch Site Transfer
+              Transfer
             </button>
-            <button
-              type="button"
-              onClick={() => setGroupModalOpen(true)}
-              className="btn-secondary btn-sm"
-            >
-              <FolderPlus className="h-3.5 w-3.5" />
-              Assign to Group
-            </button>
-            <button
-              type="button"
-              onClick={() => setPrintOpen(true)}
-              className="btn-secondary btn-sm"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              Print Labels
-            </button>
+            <PopoverMenu
+              label="More bulk actions"
+              triggerClassName="btn-secondary btn-sm px-2"
+              items={[
+                {
+                  id: "checkin",
+                  label: "Bulk return to vault",
+                  icon: <RotateCcw className="h-4 w-4" />,
+                  onSelect: () => stageAssetsForView("custody", selectedArray, "checkin"),
+                },
+                {
+                  id: "group",
+                  label: "Assign to static group",
+                  icon: <FolderPlus className="h-4 w-4" />,
+                  onSelect: () => setGroupModalOpen(true),
+                },
+                {
+                  id: "print",
+                  label: "Print barcode labels",
+                  icon: <Printer className="h-4 w-4" />,
+                  onSelect: () => setPrintOpen(true),
+                },
+              ]}
+            />
           </div>
         </div>
       )}
 
-      {/* Virtualized Table */}
+      {/* Virtualized Ledger Table */}
       <div className="card flex min-h-[240px] flex-1 flex-col overflow-hidden">
-        {/* Sticky Header */}
-        <div className="grid grid-cols-12 items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold text-slate-600 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300">
+        <div className="grid grid-cols-12 items-center gap-2 border-b border-line-subtle bg-surface-sunken px-4 py-2.5">
           <div className="col-span-2 flex items-center gap-2.5">
             <input
               type="checkbox"
               checked={allVisibleSelected}
               onChange={toggleSelectAll}
-              className="h-4 w-4 rounded border-slate-300"
+              className="h-4 w-4 rounded border-line-strong"
               aria-label="Select all visible assets"
             />
-            <span>Tag / Serial #</span>
+            <span className="kicker">Tag / Serial</span>
           </div>
-          <div className="col-span-3">Asset</div>
-          <div className="col-span-2">Caliber / Barrel</div>
-          <div className="col-span-2">Site &amp; Officer</div>
-          <div className="col-span-2">Status</div>
-          <div className="col-span-1 text-right">Rounds</div>
+          <div className="kicker col-span-3">Asset</div>
+          <div className="kicker col-span-2">Caliber / Barrel</div>
+          <div className="kicker col-span-2">Site &amp; Custody</div>
+          <div className="kicker col-span-2">Status</div>
+          <div className="kicker col-span-1 text-right">Rounds</div>
         </div>
 
-        {/* Virtualized Body */}
         <div ref={parentRef} className="flex-1 overflow-y-auto">
           {loading && assets.length === 0 ? (
-            <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
+            <div className="flex items-center justify-center gap-2 py-16 text-sm text-ink-muted">
               <Loader2 className="h-5 w-5 animate-spin" />
-              Loading inventory...
+              Loading inventory…
             </div>
           ) : assets.length === 0 ? (
             <div className="py-16 text-center">
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+              <p className="text-sm font-semibold text-ink-primary">
                 No assets match your current filters.
               </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Try clearing a filter, registering a new asset, or importing your Excel spreadsheet.
+              <p className="mt-1 text-xs text-ink-secondary">
+                Clear a filter, register a new asset, or import a spreadsheet from the menu above.
               </p>
+              {hasAnyFilter && (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="btn-secondary btn-sm mt-4"
+                >
+                  Clear all filters
+                </button>
+              )}
             </div>
           ) : (
             <div
@@ -576,8 +671,8 @@ export const InventoryView: React.FC = () => {
                       transform: `translateY(${vRow.start}px)`,
                     }}
                     onClick={() => openAssetDrawer(a.id, "overview")}
-                    className={`grid cursor-pointer grid-cols-12 items-center gap-2 border-b border-slate-100 px-4 text-xs transition hover:bg-slate-50 dark:border-slate-800/80 dark:hover:bg-slate-800/50 ${
-                      checked ? "bg-teal-50 dark:bg-teal-950/25" : ""
+                    className={`grid cursor-pointer grid-cols-12 items-center gap-2 border-b border-line-subtle px-4 text-xs transition-colors duration-100 hover:bg-surface-hover ${
+                      checked ? "bg-surface-selected" : ""
                     }`}
                   >
                     <div
@@ -588,53 +683,57 @@ export const InventoryView: React.FC = () => {
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleSelectOne(a.id)}
-                        className="h-4 w-4 rounded border-slate-300"
+                        className="h-4 w-4 rounded border-line-strong"
                         aria-label={`Select ${a.asset_tag}`}
                       />
                       <div className="min-w-0">
-                        <div className="truncate font-mono font-semibold text-mo-navy dark:text-teal-300">
+                        <div className="truncate font-mono text-xs font-semibold text-accent-text">
                           {a.asset_tag}
                         </div>
-                        <div className="truncate font-mono text-xs text-slate-500">
+                        <div className="truncate font-mono text-[11px] text-ink-muted">
                           {a.serial_number}
                         </div>
                       </div>
                     </div>
 
                     <div className="col-span-3 min-w-0">
-                      <div className="truncate text-sm font-semibold text-slate-900 dark:text-white">
-                        {a.manufacturer_name} {a.model}
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-[13.5px] font-semibold text-ink-primary">
+                          {a.manufacturer_name} {a.model}
+                        </span>
+                        {a.nfa_regulated && (
+                          <span className="shrink-0 rounded border border-signal-danger-border bg-signal-danger-bg px-1 py-0.5 font-mono text-[9.5px] font-bold tracking-wider text-signal-danger-text">
+                            NFA
+                          </span>
+                        )}
                       </div>
-                      <div className="truncate text-xs text-slate-500">
+                      <div className="truncate text-[11.5px] text-ink-secondary">
                         {formatCategory(a.category)}
-                        {a.nfa_regulated ? " • NFA" : ""}
                       </div>
                     </div>
 
                     <div className="col-span-2 min-w-0">
-                      <div className="truncate font-semibold text-slate-800 dark:text-slate-200">
+                      <div className="truncate font-medium text-ink-primary">
                         {a.caliber_name || "—"}
                       </div>
-                      <div className="truncate text-xs text-slate-500">
+                      <div className="truncate text-[11.5px] text-ink-secondary">
                         {a.barrel_length_in ? `${a.barrel_length_in}" bbl` : "—"}
                       </div>
                     </div>
 
                     <div className="col-span-2 min-w-0">
-                      <div className="truncate font-semibold text-slate-800 dark:text-slate-200">
-                        {a.site_name}
-                      </div>
-                      <div className="truncate text-xs text-slate-500">
+                      <div className="truncate font-medium text-ink-primary">{a.site_name}</div>
+                      <div className="truncate text-[11.5px] text-ink-secondary">
                         {a.assigned_user_name || a.location_name || "Main Vault"}
                       </div>
                     </div>
 
-                    <div className="col-span-2 flex flex-wrap items-center gap-1">
+                    <div className="col-span-2 flex flex-wrap items-center gap-1.5">
                       <StatusBadge status={a.status} />
                       <ConditionBadge condition={a.condition} />
                     </div>
 
-                    <div className="col-span-1 text-right font-mono font-semibold text-slate-700 dark:text-slate-300">
+                    <div className="col-span-1 text-right font-mono text-xs font-semibold tabular-nums text-ink-primary">
                       {formatNumber(a.round_count)}
                     </div>
                   </div>
@@ -672,13 +771,13 @@ export const InventoryView: React.FC = () => {
       <Modal
         open={groupModalOpen}
         onClose={() => setGroupModalOpen(false)}
-        title={`Create Asset Group (${selectedArray.length} Selected)`}
-        subtitle="Save selected equipment into a reusable static group (e.g. SWAT Entry Team, Range Loaners)."
+        title={`Create asset group (${selectedArray.length} selected)`}
+        subtitle="Save selected equipment into a reusable static group (e.g. Range Loaners, Entry Team)."
         size="sm"
       >
         <form onSubmit={handleCreateStaticGroup} className="space-y-4">
           <div>
-            <label className="field-label">Group Name *</label>
+            <label className="field-label">Group name *</label>
             <input
               type="text"
               required
@@ -705,7 +804,7 @@ export const InventoryView: React.FC = () => {
               Cancel
             </button>
             <button type="submit" disabled={savingGroup} className="btn-primary">
-              {savingGroup ? "Saving..." : "Save Asset Group"}
+              {savingGroup ? "Saving…" : "Save asset group"}
             </button>
           </div>
         </form>

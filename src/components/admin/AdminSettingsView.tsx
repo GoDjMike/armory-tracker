@@ -217,16 +217,16 @@ export const AdminSettingsView: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-mo-navy dark:text-white">
+        <h1 className="text-2xl font-semibold text-ink-primary">
           Administration &amp; System Settings
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-ink-secondary">
           Manage offline &amp; Entra ID staff accounts, Microsoft Entra SSO, LAN Hub multi-PC sync, and training datasets.
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-1 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-wrap gap-1 border-b border-line-subtle">
         {[
           { id: "users" as const, label: `Staff & Roles (${users.length})`, icon: Users },
           { id: "entra" as const, label: "Microsoft Entra ID", icon: Cloud },
@@ -241,8 +241,8 @@ export const AdminSettingsView: React.FC = () => {
               onClick={() => setTab(t.id)}
               className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
                 tab === t.id
-                  ? "border-mo-navy text-mo-navy dark:border-mo-gold dark:text-teal-300"
-                  : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400"
+                  ? "border-accent-bar text-accent-text"
+                  : "border-transparent text-slate-500 hover:text-slate-800 dark:text-ink-muted"
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -262,8 +262,8 @@ export const AdminSettingsView: React.FC = () => {
             </button>
           </div>
           <div className="card overflow-hidden">
-            <table className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
-              <thead className="bg-slate-50 dark:bg-slate-800/50">
+            <table className="min-w-full divide-y divide-slate-200 text-xs divide-line-subtle">
+              <thead className="bg-surface-sunken">
                 <tr>
                   <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">Staff Member</th>
                   <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">Username &amp; Badge</th>
@@ -273,11 +273,11 @@ export const AdminSettingsView: React.FC = () => {
                   <th className="px-4 py-2.5 text-right font-semibold uppercase text-slate-500">Edit</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-line-subtle">
                 {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                  <tr key={u.id} className="hover:bg-surface-hover">
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-slate-900 dark:text-white">
+                      <div className="font-semibold text-ink-primary">
                         {u.first_name} {u.last_name}
                       </div>
                       <div className="text-xs text-slate-500">{u.email || "No email"}</div>
@@ -290,7 +290,7 @@ export const AdminSettingsView: React.FC = () => {
                     </td>
                     <td className="px-4 py-3 font-semibold">{formatRole(u.role)}</td>
                     <td className="px-4 py-3">
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold dark:bg-slate-800">
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold dark:bg-surface-sunken">
                         {u.auth_source}
                       </span>
                       {u.has_pin && (
@@ -333,7 +333,7 @@ export const AdminSettingsView: React.FC = () => {
         <form onSubmit={handleSaveEntra} className="card max-w-3xl space-y-4 p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-ink-primary">
                 Microsoft Entra ID (Azure AD) Integration
               </h2>
               <p className="text-xs text-slate-500">
@@ -408,7 +408,7 @@ export const AdminSettingsView: React.FC = () => {
       {tab === "lan" && (
         <form onSubmit={handleSaveLan} className="card max-w-3xl space-y-5 p-6">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-semibold text-ink-primary">
               Multi-Workstation LAN Hub Mode
             </h2>
             <p className="text-xs text-slate-500">
@@ -440,8 +440,8 @@ export const AdminSettingsView: React.FC = () => {
                 onClick={() => setLanMode(m.id)}
                 className={`rounded-xl border-2 p-4 text-left transition ${
                   lanMode === m.id
-                    ? "border-mo-navy bg-mo-navy/5 dark:border-mo-gold dark:bg-mo-gold/10"
-                    : "border-slate-200 dark:border-slate-800"
+                    ? "border-accent-bar bg-accent-soft"
+                    : "border-line-subtle"
                 }`}
               >
                 <div className="text-sm font-semibold">{m.title}</div>
@@ -487,14 +487,14 @@ export const AdminSettingsView: React.FC = () => {
       {tab === "sample" && (
         <div className="card max-w-2xl space-y-4 p-6">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-mo-gold-pale text-teal-700 dark:text-teal-300">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-text">
               <Sparkles className="h-6 w-6" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="text-base font-semibold text-ink-primary">
                 Training &amp; Evaluation Sample Dataset
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
                 Populates realistic sample sites (Central Campus HQ, Troop A West Ridge, Troop C North Valley), patrol carbines, Glock/SIG pistols, Remington 870 shotguns, instantiated Bills of Materials, active temporary transfers, ammunition lots, and maintenance rules for staff training.
               </p>
             </div>
@@ -548,7 +548,7 @@ export const AdminSettingsView: React.FC = () => {
                 type="text"
                 required
                 disabled={Boolean(editingUser)}
-                className="input-field disabled:bg-slate-100 dark:disabled:bg-slate-800"
+                className="input-field disabled:bg-slate-100 dark:disabled:bg-surface-sunken"
                 value={uUsername}
                 onChange={(e) => setUUsername(e.target.value)}
               />

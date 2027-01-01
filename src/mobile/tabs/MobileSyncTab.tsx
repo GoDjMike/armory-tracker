@@ -83,13 +83,13 @@ export const MobileSyncTab: React.FC<MobileSyncTabProps> = ({
 
         <div className="grid grid-cols-3 gap-2 text-center text-xs">
           <div className="rounded-lg bg-slate-50 p-2.5">
-            <div className="text-lg font-extrabold text-mo-navy">
+            <div className="text-lg font-extrabold text-accent-text">
               {cache?.assets.length ?? 0}
             </div>
             <div className="text-[10px] font-bold uppercase text-slate-500">Cached Assets</div>
           </div>
           <div className="rounded-lg bg-slate-50 p-2.5">
-            <div className="text-lg font-extrabold text-mo-navy">
+            <div className="text-lg font-extrabold text-accent-text">
               {cache?.patterns.length ?? 0}
             </div>
             <div className="text-[10px] font-bold uppercase text-slate-500">Patterns</div>
@@ -163,7 +163,7 @@ export const MobileSyncTab: React.FC<MobileSyncTabProps> = ({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="rounded bg-mo-navy px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white">
+                      <span className="rounded bg-surface-sidebar px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white">
                         {item.kind}
                       </span>
                       <span className="font-bold text-slate-900">{item.label}</span>

@@ -186,7 +186,7 @@ export const BarcodeCameraScanner: React.FC<BarcodeCameraScannerProps> = ({
           className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2.5 text-sm font-bold shadow-sm transition ${
             cameraOpen
               ? "bg-red-700 text-white"
-              : "bg-mo-gold text-slate-950 active:bg-mo-gold-light"
+              : "bg-accent-fill text-accent-ink active:bg-accent-hover"
           }`}
           aria-label={cameraOpen ? "Stop camera scanner" : "Open camera scanner"}
         >
@@ -216,7 +216,7 @@ export const BarcodeCameraScanner: React.FC<BarcodeCameraScannerProps> = ({
         </>
       )}
       {cameraOpen && (
-        <div className="overflow-hidden rounded-xl border-2 border-mo-navy bg-slate-950">
+        <div className="overflow-hidden rounded-xl border-2 border-accent-bar bg-surface-sidebar">
           {cameraError ? (
             <div className="p-4 text-xs text-amber-200">{cameraError}</div>
           ) : (
@@ -229,9 +229,9 @@ export const BarcodeCameraScanner: React.FC<BarcodeCameraScannerProps> = ({
               />
               {/* Aiming reticle overlay */}
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="h-32 w-64 rounded-xl border-2 border-mo-gold shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
+                <div className="h-32 w-64 rounded-xl border-2 border-accent-soft-border shadow-[0_0_0_9999px_rgba(0,0,0,0.35)]" />
               </div>
-              <div className="bg-slate-900 px-3 py-2 text-center text-[11px] font-semibold text-slate-200">
+              <div className="bg-surface-sidebar px-3 py-2 text-center text-[11px] font-semibold text-slate-200">
                 Center one barcode or QR code in the frame.
               </div>
             </div>

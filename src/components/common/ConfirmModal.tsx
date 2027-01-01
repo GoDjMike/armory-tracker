@@ -21,10 +21,10 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   onClose,
   title,
   description,
-  confirmLabel = "Confirm Action",
+  confirmLabel = "Confirm action",
   danger = false,
   requireReason = false,
-  reasonLabel = "Official Reason / Logbook Note",
+  reasonLabel = "Official reason / logbook note",
   askPin = false,
   busy = false,
   onConfirm,
@@ -52,19 +52,19 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             onClick={() => onConfirm({ reason: reason.trim(), pin: pin.trim() })}
           >
             {danger ? <AlertTriangle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
-            {busy ? "Recording..." : confirmLabel}
+            {busy ? "Recording…" : confirmLabel}
           </button>
         </>
       }
     >
       <div className="space-y-4">
-        <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">{description}</p>
+        <p className="text-sm leading-relaxed text-ink-secondary">{description}</p>
         {requireReason && (
           <div>
             <label className="field-label">{reasonLabel} *</label>
             <textarea
-              className="input-field min-h-[80px]"
-              placeholder="Enter clear reason for the permanent audit ledger..."
+              className="input-field min-h-[84px]"
+              placeholder="Enter a clear reason for the permanent audit ledger…"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
             />

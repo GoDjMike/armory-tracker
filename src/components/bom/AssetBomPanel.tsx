@@ -197,11 +197,11 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
   return (
     <div className="space-y-4">
       {/* Toolbar: Time-Travel + Add Component + Historical toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 border-line-subtle dark:bg-surface-sunken">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-mo-navy dark:text-teal-300" />
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <Calendar className="h-4 w-4 text-accent-text" />
+            <label className="text-xs font-semibold text-ink-secondary">
               BOM Time-Travel Date:
             </label>
             <input
@@ -214,7 +214,7 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
               <button
                 type="button"
                 onClick={() => setTimeTravelDate("")}
-                className="text-xs font-semibold text-mo-navy underline dark:text-teal-300"
+                className="text-xs font-semibold text-accent-text underline text-accent-text"
               >
                 Return to Live
               </button>
@@ -222,7 +222,7 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
           </div>
 
           {!timeTravelDate && (
-            <label className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+            <label className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-ink-secondary">
               <input
                 type="checkbox"
                 checked={includeHistorical}
@@ -252,7 +252,7 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
       </div>
 
       {timeTravelDate && (
-        <div className="flex items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-900 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-200">
+        <div className="flex items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-900 border-line-subtle dark:bg-surface-sunken dark:text-ink-primary">
           <History className="h-4 w-4" />
           Viewing historical Bill of Materials configuration as of{" "}
           <strong>{formatDate(timeTravelDate)}</strong>. Switch back to Live to perform repairs.
@@ -264,9 +264,9 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       ) : components.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-slate-900">
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center border-line-subtle dark:bg-surface-raised">
           <Layers className="mx-auto h-8 w-8 text-slate-400" />
-          <h4 className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
+          <h4 className="mt-2 text-sm font-semibold text-ink-primary">
             No BOM Components Attached Yet
           </h4>
           <p className="mx-auto mt-1 max-w-md text-xs text-slate-500">
@@ -300,8 +300,8 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
         <div className="space-y-4">
           {groupedBySubsystem.map(([subsystem, items]) => (
             <div key={subsystem} className="card overflow-hidden">
-              <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/60">
-                <h4 className="text-xs font-semibold text-mo-navy dark:text-teal-300">
+              <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5 border-line-subtle dark:bg-surface-sunken">
+                <h4 className="text-xs font-semibold text-accent-text">
                   {subsystem}
                 </h4>
                 <span className="text-xs font-semibold text-slate-500">
@@ -309,7 +309,7 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
                 </span>
               </div>
 
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="divide-y divide-line-subtle">
                 {items.map((comp) => {
                   const pct =
                     comp.service_interval_rounds && comp.service_interval_rounds > 0
@@ -328,7 +328,7 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
                   return (
                     <div
                       key={comp.id}
-                      className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:bg-slate-50 dark:hover:bg-slate-800/40 ${
+                      className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:bg-surface-hover ${
                         isRemoved ? "opacity-60" : ""
                       }`}
                     >
@@ -337,7 +337,7 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
                           <span className="font-mono text-xs font-semibold text-slate-500">
                             {comp.part_code}
                           </span>
-                          <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                          <span className="text-sm font-semibold text-ink-primary">
                             {comp.display_name}
                           </span>
                           <CriticalityBadge criticality={comp.criticality} />
@@ -345,8 +345,8 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
                           <span
                             className={`rounded px-1.5 py-0.5 text-xs font-semibold ${
                               comp.is_aftermarket
-                                ? "bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-200"
-                                : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                                ? "bg-slate-100 text-slate-800 dark:bg-surface-sunken dark:text-ink-primary"
+                                : "bg-slate-100 text-slate-600 dark:bg-surface-sunken dark:text-ink-secondary"
                             }`}
                           >
                             {comp.is_aftermarket ? "Aftermarket" : "OEM"}
@@ -358,7 +358,7 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 dark:text-slate-400">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-secondary">
                           {comp.manufacturer_name && (
                             <span>
                               Maker: <strong>{comp.manufacturer_name}</strong>
@@ -378,17 +378,17 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
                         </div>
 
                         {comp.armorer_spec_notes && (
-                          <div className="text-xs italic text-slate-500 dark:text-slate-400">
+                          <div className="text-xs italic text-ink-muted">
                             Spec: {comp.armorer_spec_notes}
                           </div>
                         )}
 
                         {pct !== null && (
                           <div className="flex items-center gap-2 pt-0.5">
-                            <div className="h-2 w-40 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                            <div className="h-2 w-40 overflow-hidden rounded-full bg-slate-200 dark:bg-surface-elevated">
                               <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
                             </div>
-                            <span className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-300">
+                            <span className="font-mono text-xs font-semibold text-ink-secondary">
                               {formatNumber(comp.round_count)} /{" "}
                               {formatNumber(comp.service_interval_rounds)} rds ({pct}%)
                             </span>
@@ -451,8 +451,8 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
                     onClick={() => setActionType(act.id)}
                     className={`rounded-lg border px-2.5 py-2 text-xs font-semibold transition ${
                       actionType === act.id
-                        ? "border-mo-navy bg-mo-navy text-white dark:border-mo-gold dark:bg-mo-gold dark:text-slate-950"
-                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                        ? "border-accent-fill bg-accent-fill text-accent-ink"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 border-line-subtle dark:bg-surface-sunken dark:text-ink-primary"
                     }`}
                   >
                     {act.label}
@@ -500,7 +500,7 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
           )}
 
           {["replace", "upgrade", "add"].includes(actionType) && (
-            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/40 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 border-line-subtle dark:bg-surface-sunken md:grid-cols-2">
               <div>
                 <label className="field-label">New Part Manufacturer</label>
                 <input
@@ -680,7 +680,7 @@ export const AssetBomPanel: React.FC<AssetBomPanelProps> = ({
             />
           </div>
 
-          <div className="flex justify-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+          <div className="flex justify-end gap-3 border-t border-slate-200 pt-4 border-line-subtle">
             <button
               type="button"
               className="btn-secondary"

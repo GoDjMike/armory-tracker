@@ -182,10 +182,10 @@ export const AmmoVaultView: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-mo-navy dark:text-white">
+          <h1 className="text-2xl font-semibold text-ink-primary">
             Ammunition Inventory Vault
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-ink-secondary">
             Track lots by caliber, grain weight, bullet type, lot #, low-stock alerts, and range consumption linked to firearm round counts.
           </p>
         </div>
@@ -224,13 +224,13 @@ export const AmmoVaultView: React.FC = () => {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="card p-4">
           <div className="text-xs font-semibold text-slate-500">Total Rounds On Hand</div>
-          <div className="mt-1 font-mono text-2xl font-semibold text-mo-navy dark:text-white">
+          <div className="mt-1 font-mono text-2xl font-semibold text-ink-primary">
             {formatNumber(totalRounds)} rds
           </div>
         </div>
         <div className="card p-4">
           <div className="text-xs font-semibold text-slate-500">Tracked Ammunition Lots</div>
-          <div className="mt-1 text-2xl font-semibold text-mo-navy dark:text-white">
+          <div className="mt-1 text-2xl font-semibold text-ink-primary">
             {lots.length}
           </div>
         </div>
@@ -253,8 +253,8 @@ export const AmmoVaultView: React.FC = () => {
       {/* Lots Table */}
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-slate-200 text-xs dark:divide-slate-800">
-            <thead className="bg-slate-50 dark:bg-slate-800/50">
+          <table className="min-w-full divide-y divide-slate-200 text-xs divide-line-subtle">
+            <thead className="bg-surface-sunken">
               <tr>
                 <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">Caliber &amp; Load</th>
                 <th className="px-4 py-2.5 text-left font-semibold uppercase text-slate-500">Lot # &amp; Site</th>
@@ -263,7 +263,7 @@ export const AmmoVaultView: React.FC = () => {
                 <th className="px-4 py-2.5 text-right font-semibold uppercase text-slate-500">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-line-subtle">
               {loading ? (
                 <tr>
                   <td colSpan={5} className="py-10 text-center text-slate-500">
@@ -285,18 +285,18 @@ export const AmmoVaultView: React.FC = () => {
                   return (
                     <tr
                       key={lot.id}
-                      className={`hover:bg-slate-50 dark:hover:bg-slate-800/40 ${
+                      className={`hover:bg-surface-hover ${
                         lot.is_low_stock ? "bg-red-50/40 dark:bg-red-950/20" : ""
                       }`}
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <Target className="h-3.5 w-3.5 text-teal-700 dark:text-teal-300" />
-                          <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                          <Target className="h-3.5 w-3.5 text-accent-text" />
+                          <span className="text-sm font-semibold text-ink-primary">
                             {lot.caliber_name}
                           </span>
                           {lot.grain_weight && (
-                            <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-semibold dark:bg-slate-800">
+                            <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-semibold dark:bg-surface-sunken">
                               {lot.grain_weight}gr {lot.bullet_type}
                             </span>
                           )}
@@ -312,7 +312,7 @@ export const AmmoVaultView: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-mono font-semibold text-mo-navy dark:text-teal-300">
+                        <div className="font-mono font-semibold text-accent-text">
                           {lot.lot_number}
                         </div>
                         <div className="text-xs text-slate-500">
@@ -321,7 +321,7 @@ export const AmmoVaultView: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="font-mono text-sm font-semibold text-slate-900 dark:text-white">
+                        <div className="font-mono text-sm font-semibold text-ink-primary">
                           {formatNumber(lot.qty_rounds)} rds
                         </div>
                         <div className="text-xs text-slate-500">
@@ -329,7 +329,7 @@ export const AmmoVaultView: React.FC = () => {
                         </div>
                       </td>
                       <td className="px-4 py-3 text-right">
-                        <div className="text-slate-600 dark:text-slate-300">
+                        <div className="text-ink-secondary">
                           Alert &lt; {formatNumber(lot.low_stock_threshold)}
                         </div>
                         <div className="text-xs text-slate-500">
@@ -561,8 +561,8 @@ export const AmmoVaultView: React.FC = () => {
                 onClick={() => setAdjustAction(act.id)}
                 className={`rounded-lg border px-2.5 py-2 text-xs font-semibold transition ${
                   adjustAction === act.id
-                    ? "border-mo-navy bg-mo-navy text-white dark:border-mo-gold dark:bg-mo-gold dark:text-slate-950"
-                    : "border-slate-200 dark:border-slate-700"
+                    ? "border-accent-fill bg-accent-fill text-accent-ink"
+                    : "border-line-subtle"
                 }`}
               >
                 {act.label}
@@ -596,7 +596,7 @@ export const AmmoVaultView: React.FC = () => {
           </div>
 
           {adjustAction === "range_consume" && (
-            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+            <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 border-line-subtle dark:bg-surface-sunken">
               <div>
                 <label className="field-label">Link to Specific Firearm (Optional)</label>
                 <select

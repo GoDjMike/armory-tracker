@@ -168,7 +168,7 @@ export const MobileCustodyTab: React.FC<MobileCustodyTabProps> = ({
             setCart([]);
           }}
           className={`flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-extrabold transition ${
-            mode === "checkout" ? "bg-mo-navy text-white shadow" : "text-slate-700"
+            mode === "checkout" ? "bg-surface-sidebar text-white shadow" : "text-slate-700"
           }`}
         >
           <ClipboardCheck className="h-4 w-4" />
@@ -181,7 +181,7 @@ export const MobileCustodyTab: React.FC<MobileCustodyTabProps> = ({
             setCart([]);
           }}
           className={`flex items-center justify-center gap-2 rounded-lg py-3 text-sm font-extrabold transition ${
-            mode === "checkin" ? "bg-mo-navy text-white shadow" : "text-slate-700"
+            mode === "checkin" ? "bg-surface-sidebar text-white shadow" : "text-slate-700"
           }`}
         >
           <RotateCcw className="h-4 w-4" />
@@ -191,7 +191,7 @@ export const MobileCustodyTab: React.FC<MobileCustodyTabProps> = ({
 
       {/* Multi-Item Scan Cart */}
       <div className="card space-y-3 p-4">
-        <div className="text-xs font-extrabold uppercase tracking-wide text-mo-navy">
+        <div className="text-xs font-extrabold uppercase tracking-wide text-accent-text">
           1. Scan Items Into Cart ({cart.length})
         </div>
         <BarcodeCameraScanner
@@ -210,10 +210,10 @@ export const MobileCustodyTab: React.FC<MobileCustodyTabProps> = ({
             {cart.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between rounded-lg border border-mo-navy/20 bg-mo-navy/5 px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-lg border border-accent-soft-border bg-accent-soft px-3 py-2 text-xs"
               >
                 <div className="min-w-0">
-                  <strong className="font-mono text-mo-navy">{item.asset_tag}</strong>{" "}
+                  <strong className="font-mono text-accent-text">{item.asset_tag}</strong>{" "}
                   <span className="font-bold text-slate-900">
                     {item.manufacturer_name} {item.model}
                   </span>
@@ -234,7 +234,7 @@ export const MobileCustodyTab: React.FC<MobileCustodyTabProps> = ({
 
       {/* Custody Details Form */}
       <form onSubmit={handleSubmit} className="card space-y-4 p-4">
-        <div className="text-xs font-extrabold uppercase tracking-wide text-mo-navy">
+        <div className="text-xs font-extrabold uppercase tracking-wide text-accent-text">
           2. {mode === "checkout" ? "Officer & Issue Details" : "Return & Round Count"}
         </div>
 
@@ -335,7 +335,7 @@ export const MobileCustodyTab: React.FC<MobileCustodyTabProps> = ({
                   onChange={(e) => setIssueAmmo(e.target.checked)}
                   className="h-4 w-4 rounded"
                 />
-                <Target className="h-4 w-4 text-mo-gold" />
+                <Target className="h-4 w-4 text-accent-text" />
                 Issue Ammunition with Check-Out
               </label>
               {issueAmmo && (

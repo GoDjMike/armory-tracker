@@ -44,11 +44,17 @@ export interface InventoryDrilldownFilter {
   search?: string | null;
 }
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 export interface ToastMessage {
   id: string;
   type: "success" | "error" | "warning" | "info";
   title: string;
   message?: string;
+  action?: ToastAction;
 }
 
 interface AppContextValue {
@@ -111,7 +117,8 @@ interface AppContextValue {
   addToast: (
     type: ToastMessage["type"],
     title: string,
-    message?: string
+    message?: string,
+    action?: ToastAction
   ) => void;
   removeToast: (id: string) => void;
 }
@@ -159,13 +166,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const toastTimersRef = useRef<Map<string, number>>(new Map());
 
   const addToast = useCallback(
-    (type: ToastMessage["type"], title: string, message?: string) => {
+    (
+      type: ToastMessage["type"],
+      title: string,
+      message?: string,
+      action?: ToastAction
+    ) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev.slice(-4), { id, type, title, message }]);
+      setToasts((prev) => [...prev.slice(-4), { id, type, title, message, action }]);
+      const duration = action ? 7500 : type === "error" ? 7000 : 4500;
       const timer = window.setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
         toastTimersRef.current.delete(id);
-      }, type === "error" ? 7000 : 4500);
+      }, duration);
       toastTimersRef.current.set(id, timer);
     },
     []

@@ -406,8 +406,8 @@ export const MobileApp: React.FC = () => {
 
   if (booting) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-mo-navy text-white">
-        <Shield className="h-12 w-12 text-mo-gold" />
+      <div className="flex min-h-screen flex-col items-center justify-center bg-surface-sidebar text-white">
+        <Shield className="h-12 w-12 text-accent-text" />
         <div className="mt-3 flex items-center gap-2 text-sm font-bold">
           <Loader2 className="h-4 w-4 animate-spin" />
           Loading Armory Companion...
@@ -434,34 +434,34 @@ export const MobileApp: React.FC = () => {
     idleSecondsLeft !== null ? Math.max(1, Math.ceil(idleSecondsLeft / 60)) : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-100 pb-20">
+    <div className="flex min-h-screen flex-col bg-surface-canvas pb-20 text-ink-primary">
       {/* Sticky Top Header & Persistent Security / Wi-Fi / Queue Banner */}
       <header className="sticky top-0 z-30 shadow-md">
-        <div className="flex items-center justify-between gap-2 bg-mo-navy px-3.5 py-2.5 text-white">
-          <div className="flex min-w-0 items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-mo-gold text-mo-navy-dark">
-              <Shield className="h-5 w-5" />
+        <div className="flex items-center justify-between gap-2 bg-surface-sidebar px-3.5 py-2.5 text-ink-sidebar-active">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="squircle-inner flex h-8 w-8 shrink-0 items-center justify-center border border-line-sidebar bg-white/10 text-signal-ok-dot">
+              <Shield className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <div className="truncate text-xs font-extrabold text-mo-gold-light">
+              <div className="truncate text-xs font-semibold tracking-tight text-ink-sidebar-active">
                 {serverInfo?.agency_name || "Armory Tracker"}
               </div>
               <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
                 {direct ? (
-                  <span className="inline-flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1 text-ink-sidebar">
                     <Lock className="h-3 w-3" /> WebRTC · Direct
                   </span>
                 ) : auth.use_e2e ? (
-                  <span className="inline-flex items-center gap-0.5 rounded bg-emerald-500/20 px-1.5 py-0.5 font-bold text-emerald-300">
+                  <span className="inline-flex items-center gap-0.5 rounded bg-white/10 px-1.5 py-0.5 font-semibold text-[#97B89A]">
                     <Lock className="h-2.5 w-2.5" /> E2E Encrypted
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-0.5 rounded bg-sky-500/20 px-1.5 py-0.5 font-bold text-sky-200">
-                    <Info className="h-2.5 w-2.5" /> {location.protocol === "https:" ? "HTTPS" : "Unencrypted HTTP"}
+                  <span className="inline-flex items-center gap-0.5 rounded bg-white/10 px-1.5 py-0.5 font-semibold text-ink-sidebar">
+                    <Info className="h-2.5 w-2.5" /> {location.protocol === "https:" ? "HTTPS" : "LAN HTTP"}
                   </span>
                 )}
                 {minsLeft !== null && (
-                  <span className="inline-flex items-center gap-0.5 text-slate-300">
+                  <span className="inline-flex items-center gap-0.5 font-mono text-ink-sidebar-muted">
                     <Clock className="h-2.5 w-2.5" /> {minsLeft}m left
                   </span>
                 )}
@@ -472,7 +472,7 @@ export const MobileApp: React.FC = () => {
           <button
             type="button"
             onClick={handleManualEndSession}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-red-700/90 px-2.5 py-1.5 text-[11px] font-extrabold text-white active:bg-red-800"
+            className="btn-danger btn-sm shrink-0 py-1.5 text-[11px]"
           >
             <PowerOff className="h-3.5 w-3.5" />
             End Session
@@ -483,9 +483,9 @@ export const MobileApp: React.FC = () => {
         <div
           className={`flex items-center justify-between px-4 py-1.5 text-xs font-extrabold ${
             syncing
-              ? "bg-blue-600 text-white"
+              ? "bg-accent-hover text-accent-ink"
               : online
-              ? "bg-emerald-600 text-white"
+              ? "bg-accent-fill text-accent-ink"
               : "bg-amber-500 text-slate-950"
           }`}
         >
@@ -524,7 +524,7 @@ export const MobileApp: React.FC = () => {
           <div role="alert" className="bg-amber-100 px-4 py-2 text-sm text-amber-950">{cacheWarning}</div>
         )}
         {bannerToast && (
-          <div className="bg-slate-900 px-4 py-2 text-center text-xs font-bold text-amber-200">
+          <div className="bg-surface-sidebar px-4 py-2 text-center text-xs font-bold text-amber-200">
             {bannerToast}
           </div>
         )}
@@ -599,7 +599,7 @@ export const MobileApp: React.FC = () => {
       </main>
 
       {/* Bottom 5-Tab Thumb Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
+      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-line-subtle bg-surface-raised pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
         <div className="mx-auto grid max-w-3xl grid-cols-5">
           {[
             { id: "scan" as const, label: "Scan", icon: ScanBarcode },
@@ -619,13 +619,13 @@ export const MobileApp: React.FC = () => {
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-extrabold transition ${
+                className={`flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-semibold transition-colors active:scale-[0.97] ${
                   active
-                    ? "border-t-2 border-mo-navy bg-mo-navy/5 text-mo-navy"
-                    : "text-slate-500"
+                    ? "border-t-2 border-accent-bar bg-accent-soft text-accent-text"
+                    : "text-ink-muted"
                 }`}
               >
-                <Icon className={`h-5 w-5 ${active ? "text-mo-navy" : "text-slate-400"}`} />
+                <Icon className={`h-5 w-5 ${active ? "text-accent-text" : "text-ink-muted"}`} />
                 <span>{t.label}</span>
               </button>
             );

@@ -26,7 +26,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   options,
   value,
   onChange,
-  placeholder = "Search or choose...",
+  placeholder = "Search or choose…",
   emptyText = "No matching entries found.",
   allowClear = true,
   onAddCustom,
@@ -74,9 +74,16 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
   }, [open]);
 
   return (
-    <div ref={containerRef} className="relative" onKeyDown={(e) => {
-      if (open && e.key === "Escape") { e.stopPropagation(); setOpen(false); }
-    }}>
+    <div
+      ref={containerRef}
+      className="relative"
+      onKeyDown={(e) => {
+        if (open && e.key === "Escape") {
+          e.stopPropagation();
+          setOpen(false);
+        }
+      }}
+    >
       <button
         type="button"
         id={id}
@@ -85,7 +92,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
         onClick={() => setOpen((o) => !o)}
         className="input-field flex items-center justify-between gap-2 text-left disabled:opacity-50"
       >
-        <span className={selected ? "truncate text-slate-900 dark:text-slate-100" : "truncate text-slate-400"}>
+        <span className={selected ? "truncate text-ink-primary" : "truncate text-ink-muted"}>
           {selected ? selected.label : placeholder}
         </span>
         <div className="flex shrink-0 items-center gap-1">
@@ -103,20 +110,23 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                   onChange(null, undefined);
                 }
               }}
-              className="rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+              className="rounded p-0.5 text-ink-muted hover:bg-surface-hover hover:text-ink-primary"
               aria-label="Clear selection"
             >
               <X className="h-3.5 w-3.5" />
             </span>
           )}
-          <ChevronDown className="h-4 w-4 text-slate-400" />
+          <ChevronDown className="h-4 w-4 text-ink-muted" />
         </div>
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 z-40 mt-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900">
-          <div className="flex items-center gap-2 border-b border-slate-200 px-3 py-2 dark:border-slate-800">
-            <Search className="h-4 w-4 text-slate-400" />
+        <div
+          className="animate-popover-in squircle-mid absolute left-0 right-0 z-40 mt-1.5 origin-top overflow-hidden border border-line-strong bg-surface-elevated"
+          style={{ boxShadow: "var(--shadow-popover)" }}
+        >
+          <div className="flex items-center gap-2 border-b border-line-subtle bg-surface-sunken px-3 py-2">
+            <Search className="h-4 w-4 text-ink-muted" />
             <input
               ref={inputRef}
               aria-label="Search options"
@@ -132,13 +142,13 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Type to search..."
-              className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
+              placeholder="Type to search…"
+              className="w-full bg-transparent text-sm text-ink-primary outline-none placeholder:text-ink-muted"
             />
           </div>
           <div className="max-h-60 overflow-y-auto p-1">
             {filtered.length === 0 ? (
-              <div className="px-3 py-4 text-center text-xs text-slate-500">{emptyText}</div>
+              <div className="px-3 py-4 text-center text-xs text-ink-muted">{emptyText}</div>
             ) : (
               filtered.map((opt) => {
                 const isSel = opt.value === value;
@@ -150,18 +160,16 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                       onChange(opt.value, opt);
                       setOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm transition ${
+                    className={`squircle-inner flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm transition-colors ${
                       isSel
-                        ? "bg-mo-navy/10 font-semibold text-mo-navy dark:bg-mo-gold/20 dark:text-mo-gold-light"
-                        : "text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                        ? "bg-accent-soft font-semibold text-accent-text"
+                        : "text-ink-primary hover:bg-surface-hover"
                     }`}
                   >
                     <div className="min-w-0">
                       <div className="truncate">{opt.label}</div>
                       {opt.sublabel && (
-                        <div className="truncate text-xs text-slate-500 dark:text-slate-400">
-                          {opt.sublabel}
-                        </div>
+                        <div className="truncate text-xs text-ink-muted">{opt.sublabel}</div>
                       )}
                     </div>
                     {isSel && <Check className="h-4 w-4 shrink-0" />}
@@ -171,7 +179,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
             )}
           </div>
           {onAddCustom && (
-            <div className="border-t border-slate-200 bg-slate-50 p-1.5 dark:border-slate-800 dark:bg-slate-950">
+            <div className="border-t border-line-subtle bg-surface-sunken p-1.5">
               <button
                 type="button"
                 onClick={async () => {
@@ -179,12 +187,10 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                   setOpen(false);
                   await onAddCustom(q);
                 }}
-                className="flex w-full items-center justify-center gap-1.5 rounded-md bg-mo-gold-pale px-3 py-2 text-xs font-semibold text-amber-950 transition hover:bg-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:hover:bg-amber-900/60"
+                className="squircle-inner flex w-full items-center justify-center gap-1.5 border border-accent-soft-border bg-accent-soft px-3 py-2 text-xs font-semibold text-accent-text transition hover:brightness-105 active:scale-[0.98]"
               >
                 <Plus className="h-3.5 w-3.5" />
-                {query.trim()
-                  ? `${addCustomLabel}: "${query.trim()}"`
-                  : `+ ${addCustomLabel}`}
+                {query.trim() ? `${addCustomLabel}: "${query.trim()}"` : addCustomLabel}
               </button>
             </div>
           )}

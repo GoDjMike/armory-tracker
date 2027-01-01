@@ -183,21 +183,21 @@ export const OnboardingWizard: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-amber-50/40 px-4 py-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <div className="min-h-screen bg-surface-canvas px-4 py-8">
       <div className="mx-auto max-w-4xl">
         {/* App header */}
         <div className="mb-6 flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-mo-navy text-teal-700 dark:text-teal-300 shadow-lg">
+          <div className="squircle-outer flex h-14 w-14 items-center justify-center border border-line-sidebar bg-surface-sidebar text-[#97B89A] shadow-sm">
             <Shield className="h-8 w-8" />
           </div>
           <div>
-            <div className="text-xs font-semibold text-teal-700 dark:text-teal-300">
+            <div className="text-xs font-semibold text-accent-text">
               First-Time Workstation Setup
             </div>
-            <h1 className="text-2xl font-semibold text-mo-navy dark:text-white">
+            <h1 className="text-2xl font-semibold text-ink-primary">
               Armory Tracker
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-ink-secondary">
               Follow 4 simple steps to replace pen-and-paper logbooks with an audit-ready digital vault.
             </p>
           </div>
@@ -214,10 +214,10 @@ export const OnboardingWizard: React.FC = () => {
                 key={s.num}
                 className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition ${
                   active
-                    ? "border-mo-navy bg-mo-navy text-white shadow-sm dark:border-mo-gold dark:bg-mo-gold dark:text-slate-950"
+                    ? "border-accent-fill bg-accent-fill text-accent-ink shadow-sm"
                     : done
                     ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
-                    : "border-slate-200 bg-white text-slate-500 dark:border-slate-800 dark:bg-slate-900"
+                    : "border-slate-200 bg-white text-slate-500 border-line-subtle dark:bg-surface-raised"
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -243,10 +243,10 @@ export const OnboardingWizard: React.FC = () => {
             {step === 1 && (
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-semibold text-ink-primary">
                     1. Choose How Staff Sign In
                   </h2>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <p className="text-sm text-ink-secondary">
                     You can run 100% offline with local accounts &amp; fast PINs, or connect Microsoft Entra ID.
                   </p>
                 </div>
@@ -281,22 +281,22 @@ export const OnboardingWizard: React.FC = () => {
                         onClick={() => setAuthMode(m.id)}
                         className={`rounded-xl border-2 p-4 text-left transition ${
                           sel
-                            ? "border-mo-navy bg-mo-navy/5 dark:border-mo-gold dark:bg-mo-gold/10"
-                            : "border-slate-200 hover:border-slate-300 dark:border-slate-800"
+                            ? "border-accent-bar bg-accent-soft"
+                            : "border-slate-200 hover:border-line-strong"
                         }`}
                       >
-                        <Icon className={`h-5 w-5 ${sel ? "text-mo-navy dark:text-teal-300" : "text-slate-400"}`} />
-                        <div className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
+                        <Icon className={`h-5 w-5 ${sel ? "text-accent-text" : "text-slate-400"}`} />
+                        <div className="mt-2 text-sm font-semibold text-ink-primary">
                           {m.title}
                         </div>
-                        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{m.desc}</p>
+                        <p className="mt-1 text-xs text-ink-secondary">{m.desc}</p>
                       </button>
                     );
                   })}
                 </div>
 
                 {(authMode === "entra" || authMode === "hybrid") && (
-                  <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-900 dark:bg-slate-950/30 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 border-line-subtle dark:bg-surface-sunken md:grid-cols-2">
                     <div>
                       <label className="field-label">Microsoft Entra Tenant ID *</label>
                       <input
@@ -320,8 +320,8 @@ export const OnboardingWizard: React.FC = () => {
                   </div>
                 )}
 
-                <div className="border-t border-slate-200 pt-5 dark:border-slate-800">
-                  <h3 className="mb-3 text-sm font-semibold text-slate-900 dark:text-white">
+                <div className="border-t border-slate-200 pt-5 border-line-subtle">
+                  <h3 className="mb-3 text-sm font-semibold text-ink-primary">
                     Create First Armory Administrator Account
                   </h3>
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -406,10 +406,10 @@ export const OnboardingWizard: React.FC = () => {
             {step === 2 && (
               <div className="space-y-5">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-semibold text-ink-primary">
                     2. Configure Your Agency &amp; First Storage Vault
                   </h2>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <p className="text-sm text-ink-secondary">
                     This appears on official printed Custody Receipts, Transfer Manifests, and PDF Reports. You can add more storage sites anytime.
                   </p>
                 </div>
@@ -473,10 +473,10 @@ export const OnboardingWizard: React.FC = () => {
             {step === 3 && (
               <div className="space-y-5">
                 <div>
-                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-semibold text-ink-primary">
                     3. Load Your Starting Inventory
                   </h2>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <p className="text-sm text-ink-secondary">
                     Import an existing Excel/CSV logbook right now, explore with realistic training sample data, or begin with an empty vault.
                   </p>
                 </div>
@@ -488,15 +488,15 @@ export const OnboardingWizard: React.FC = () => {
                     disabled={busy}
                     className={`rounded-xl border-2 p-4 text-left transition ${
                       dataChoice === "import"
-                        ? "border-mo-navy bg-mo-navy/5 dark:border-mo-gold dark:bg-mo-gold/10"
-                        : "border-slate-200 hover:border-slate-300 dark:border-slate-800"
+                        ? "border-accent-bar bg-accent-soft"
+                        : "border-slate-200 hover:border-line-strong"
                     }`}
                   >
                     <FileSpreadsheet className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
-                    <div className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
+                    <div className="mt-2 text-sm font-semibold text-ink-primary">
                       Import Existing Spreadsheet
                     </div>
-                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                    <p className="mt-1 text-xs text-ink-secondary">
                       Map columns visually from .xlsx, .xls, .xlsm, or .csv files.
                     </p>
                   </button>
@@ -507,15 +507,15 @@ export const OnboardingWizard: React.FC = () => {
                     disabled={busy}
                     className={`rounded-xl border-2 p-4 text-left transition ${
                       dataChoice === "sample"
-                        ? "border-mo-navy bg-mo-navy/5 dark:border-mo-gold dark:bg-mo-gold/10"
-                        : "border-slate-200 hover:border-slate-300 dark:border-slate-800"
+                        ? "border-accent-bar bg-accent-soft"
+                        : "border-slate-200 hover:border-line-strong"
                     }`}
                   >
-                    <Sparkles className="h-5 w-5 text-teal-700 dark:text-teal-300" />
-                    <div className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
+                    <Sparkles className="h-5 w-5 text-accent-text" />
+                    <div className="mt-2 text-sm font-semibold text-ink-primary">
                       Load Sample Data
                     </div>
-                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                    <p className="mt-1 text-xs text-ink-secondary">
                       Pre-loads sample sites, rifles, pistols, BOMs, ammo, and transfers for training.
                     </p>
                   </button>
@@ -526,15 +526,15 @@ export const OnboardingWizard: React.FC = () => {
                     disabled={busy}
                     className={`rounded-xl border-2 p-4 text-left transition ${
                       dataChoice === "clean"
-                        ? "border-mo-navy bg-mo-navy/5 dark:border-mo-gold dark:bg-mo-gold/10"
-                        : "border-slate-200 hover:border-slate-300 dark:border-slate-800"
+                        ? "border-accent-bar bg-accent-soft"
+                        : "border-slate-200 hover:border-line-strong"
                     }`}
                   >
                     <Database className="h-5 w-5 text-slate-500" />
-                    <div className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
+                    <div className="mt-2 text-sm font-semibold text-ink-primary">
                       Start with Clean Armory
                     </div>
-                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                    <p className="mt-1 text-xs text-ink-secondary">
                       Empty inventory with 150+ calibers, 160+ makers, and BOM blueprints ready to use.
                     </p>
                   </button>
@@ -566,34 +566,34 @@ export const OnboardingWizard: React.FC = () => {
                   <CheckCircle2 className="h-9 w-9" />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
+                  <h2 className="text-2xl font-semibold text-ink-primary">
                     Your Armory Workstation Is Ready!
                   </h2>
-                  <p className="mx-auto mt-2 max-w-lg text-sm text-slate-600 dark:text-slate-400">
+                  <p className="mx-auto mt-2 max-w-lg text-sm text-ink-secondary">
                     The tamper-evident SHA-256 audit ledger is active, all reference catalogs are installed, and your primary storage vault is ready for daily operations.
                   </p>
                 </div>
 
                 <div className="mx-auto grid max-w-xl grid-cols-1 gap-3 text-left sm:grid-cols-2">
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 border-line-subtle dark:bg-surface-sunken">
                     <div className="text-xs font-semibold text-slate-500">Agency</div>
-                    <div className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">{agencyName}</div>
+                    <div className="mt-0.5 text-sm font-semibold text-ink-primary">{agencyName}</div>
                   </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 border-line-subtle dark:bg-surface-sunken">
                     <div className="text-xs font-semibold text-slate-500">Primary Vault</div>
-                    <div className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
+                    <div className="mt-0.5 text-sm font-semibold text-ink-primary">
                       {siteName} ({siteCode})
                     </div>
                   </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 border-line-subtle dark:bg-surface-sunken">
                     <div className="text-xs font-semibold text-slate-500">Administrator</div>
-                    <div className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
+                    <div className="mt-0.5 text-sm font-semibold text-ink-primary">
                       {firstName} {lastName} ({username})
                     </div>
                   </div>
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 border-line-subtle dark:bg-surface-sunken">
                     <div className="text-xs font-semibold text-slate-500">Starting Inventory</div>
-                    <div className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">
+                    <div className="mt-0.5 text-sm font-semibold text-ink-primary">
                       {importResult
                         ? `${importResult.imported_count} Assets Imported from Spreadsheet`
                         : dataChoice === "sample"
@@ -624,7 +624,7 @@ export const OnboardingWizard: React.FC = () => {
 
           {/* Wizard Footer Nav */}
           {step < 4 && (
-            <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-6 py-4 dark:border-slate-800 dark:bg-slate-900/90">
+            <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-6 py-4 border-line-subtle dark:bg-surface-raised">
               <button
                 type="button"
                 disabled={step === 1 || busy || initializedForImport}
