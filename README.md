@@ -4,11 +4,19 @@ Armory Tracker is a Windows 10/11 desktop app for tracking equipment, custody an
 
 **Source preview for evaluation with test data.** There is no signed download yet. Verified builds will appear in [GitHub Releases](https://github.com/GoDjMike/armory-tracker/releases).
 
+[![Armory Tracker overview showing 84 assets across six sites, an overdue return, low stock and a temporary transfer](docs/screenshots/overview.png)](docs/screenshots/overview.png)
+
+*The overview shows what needs attention across all sites. Screenshots use fictional training records and a simulated mobile session. Select any image to enlarge it.*
+
 ## What you can do
 
 - Register assets individually or import a spreadsheet. Print barcode labels and find items by tag or serial number.
 - Record checkouts, transfers, repairs and maintenance. Review the audit trail and export reports.
 - Start a temporary mobile session, compare pairing codes and approve the device on the desktop. Check pending changes before ending the session.
+
+| Find equipment by site | Register an asset |
+| :---: | :---: |
+| [![Dark mode inventory filtered to Central Armory, showing storage locations, custody status and round counts](docs/screenshots/inventory-dark.png)](docs/screenshots/inventory-dark.png) | [![Registration form with a template picker and optional sections for labels, specifications and acquisition details](docs/screenshots/register-asset.png)](docs/screenshots/register-asset.png) |
 
 ## Try it on Windows
 
@@ -27,6 +35,10 @@ Existing installations retain the original database location at `%LOCALAPPDATA%\
 ## Connect a tablet
 
 Open **Mobile & sync → Start session**. The QR code opens the mobile page in the tablet browser. A live camera needs a trusted HTTPS page and camera permission. Where the page is reachable over trusted LAN HTTP, try a barcode photo, an external scanner or manual input.
+
+| Look up a barcode | Verify a rack |
+| :---: | :---: |
+| [![Mobile asset lookup with camera and photo scanning, custody information and repair actions](docs/screenshots/mobile-lookup.png)](docs/screenshots/mobile-lookup.png) | [![Mobile spot check with two of four items verified and the remaining two listed for inspection](docs/screenshots/mobile-audit.png)](docs/screenshots/mobile-audit.png) |
 
 For guest Wi-Fi or workstations that block inbound connections, an administrator can [deploy the optional HTTPS relay](docs/MOBILE.md#stable-relay-deployment) once per site. Both devices connect outward. No separate mobile app or project-operated service is required. The desktop stays open during inventory.
 
